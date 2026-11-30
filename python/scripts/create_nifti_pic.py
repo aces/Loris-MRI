@@ -5,16 +5,16 @@
 import argparse
 from pathlib import Path
 
+from loris_utils.cli import cli_int_argument
 from loris_utils.path import get_path_extension
 
-import lib.exitcode
 from lib.config import get_data_dir_path_config
 from lib.config_file import load_config
 from lib.db.queries.file import try_get_file_with_id
 from lib.db.queries.file_parameter import try_get_parameter_value_with_file_id_parameter_name
 from lib.env import Env
 from lib.imaging_lib.nifti_pic import create_nifti_preview_picture
-from lib.logging import log, log_error, log_error_exit, log_warning
+from lib.logging import log, log_error, log_warning
 from lib.make_env import make_env
 
 
@@ -30,14 +30,14 @@ def main():
 
     parser.add_argument(
         '-s', '--smallest-id',
-        type=int,
+        type=cli_int_argument(min=1),
         required=True,
         help="Smallest file ID for which the pic will be created."
     )
 
     parser.add_argument(
         '-l', '--largest-id',
-        type=int,
+        type=cli_int_argument(min=1),
         required=True,
         help="Largest file ID for which the pic will be created."
     )
@@ -56,15 +56,11 @@ def main():
 
     args = parser.parse_args()
 
+    if args.smallest_id > args.largest_id:
+        parser.error("The --smallest-id value must be less than or equal to --largest-id")
+
     config_file = load_config(args.profile)
     env = make_env('create-nifti-pic', args, config_file, args.verbose)
-
-    if not (args.smallest_id <= args.largest_id):
-        log_error_exit(
-            env,
-            "The --smallest-id value should be smaller than the --largest-id value",
-            lib.exitcode.INVALID_ARG,
-        )
 
     data_dir_path = get_data_dir_path_config(env)
 

@@ -2,7 +2,6 @@
 
 import argparse
 import gzip
-import os
 import shutil
 import tarfile
 import tempfile
@@ -18,6 +17,7 @@ from lib.db.queries.dicom_archive import try_get_dicom_archive_with_study_instan
 from lib.get_session_info import SessionConfigError
 from lib.logging import log, log_error_exit, log_warning
 from lib.make_env import make_env
+from loris_utils.cli import cli_path_argument
 from loris_utils.fs import iter_all_dir_files
 
 import loris_dicom_importer.text
@@ -51,7 +51,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument('-p', '--profile',
         help="Name of the LORIS Python configuration file (default: config.py).")
-    parser.add_argument('source', type=Path,
+    parser.add_argument('source', type=cli_path_argument(resolve=True, exists=True, readable=True, is_dir=True),
         help="Path of the source directory containing the DICOM files of the study.")
     parser.add_argument('--overwrite', action='store_true',
         help="Overwrite the DICOM archive file if it already exists.")
@@ -61,11 +61,7 @@ def parse_args() -> argparse.Namespace:
         help="Skip association with an existing session (enabled by default using the Python configuration).")
     parser.add_argument('-v', '--verbose', action='store_true', help="Print verbose progress information.")
 
-    args = parser.parse_args()
-    if not args.source.is_dir() or not os.access(args.source, os.R_OK):
-        parser.error("Argument 'source' must be a readable directory path.")
-
-    return args
+    return parser.parse_args()
 
 
 def pack_args(args: argparse.Namespace) -> DicomImporterArgs:

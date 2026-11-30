@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 
 import argparse
-from pathlib import Path
 
 from lib.config_file import load_config
 from lib.make_env import make_env
+from loris_utils.cli import cli_path_argument
 
 from loris_bids_importer.importer import BidsImporterArgs
 from loris_bids_importer.main import import_bids_dataset
@@ -17,7 +17,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument('-p', '--profile',
         help="Name of the LORIS Python configuration file (default: config.py).")
-    parser.add_argument('directory', type=Path,
+    parser.add_argument('directory',
+        type=cli_path_argument(resolve=True, exists=True, readable=True, is_dir=True),
         help="BIDS directory to import. If already within $data_dir/assembly_bids, no copy is performed.")
     parser.add_argument('-c', '--create-candidate', action='store_true',
         help="Create BIDS candidates in LORIS.")
@@ -32,10 +33,7 @@ def parse_args() -> argparse.Namespace:
               "Required if no dataset_description.json is found."))
     parser.add_argument('-v', '--verbose', action='store_true', help="Print verbose progress information.")
 
-    args = parser.parse_args()
-    if not args.directory.is_dir():
-        parser.error("Argument 'directory' must be an existing directory path.")
-    return args
+    return parser.parse_args()
 
 
 def pack_args(args: argparse.Namespace) -> BidsImporterArgs:

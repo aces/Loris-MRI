@@ -5,7 +5,7 @@ from pathlib import Path
 from lib.db.models.file import DbFile
 from lib.db.queries.file import delete_file
 from lib.db.queries.file_parameter import delete_file_parameter, try_get_parameter_value_with_file_id_parameter_name
-from lib.exitcode import INVALID_ARG, INVALID_PATH, SUCCESS
+from lib.exitcode import INVALID_PATH, SUCCESS
 from tests.util.database import get_integration_database_session
 from tests.util.run_integration_script import run_integration_script
 
@@ -40,9 +40,9 @@ def test_smallest_id_bigger_than_largest_id():
     ])
 
     # Check return code, STDOUT and STDERR
-    assert process.returncode == INVALID_ARG
+    assert process.returncode == 2
     assert process.stdout == ""
-    assert process.stderr == "ERROR: The --smallest-id value should be smaller than the --largest-id value\n"
+    assert "error: The --smallest-id value must be less than or equal to --largest-id\n" in process.stderr
 
 
 def test_on_invalid_file_id():
