@@ -7,18 +7,20 @@ from loris_utils.iter import map_non_none
 from lib.db.models.candidate import DbCandidate
 from lib.db.models.dicom_archive import DbDicomArchive
 from lib.db.models.mri_protocol_group import DbMriProtocolGroup
-from lib.db.models.mri_scan_classification_error import DbMriScanClassificationError
-from lib.db.models.mri_scan_identification_error import DbMriScanIdentificationError
+from lib.db.models.mri_scan_protocol_identification_error import DbMriScanProtocolIdentificationError
+from lib.db.models.mri_scan_protocol_validation_error import DbMriScanProtocolValidationError
+from lib.db.models.mri_scan_session_identification_error import DbMriScanSessionIdentificationError
 from lib.db.models.mri_scan_type import DbMriScanType
-from lib.db.models.mri_scan_validation_error import DbMriScanValidationError
 from lib.db.models.session import DbSession
-from lib.db.queries.mri_scan_classification_error import try_get_matching_mri_scan_classification_error
-from lib.db.queries.mri_scan_identification_error import try_get_matching_mri_scan_identification_error
-from lib.db.queries.mri_scan_validation_error import try_get_matching_mri_scan_validation_error
+from lib.db.queries.mri_scan_protocol_identification_error import (
+    try_get_matching_mri_scan_protocol_identification_error,
+)
+from lib.db.queries.mri_scan_protocol_validation_error import try_get_matching_mri_scan_protocol_validation_error
+from lib.db.queries.mri_scan_session_identification_error import try_get_matching_mri_scan_session_identification_error
 from lib.env import Env
 
 
-def register_mri_scan_identification_error(
+def register_mri_scan_session_identification_error(
     env: Env,
     patient_name: str | None,
     dicom_archive: DbDicomArchive | None,
@@ -26,22 +28,22 @@ def register_mri_scan_identification_error(
     series_uid: str | None,
     echo_time: float | None,
     reason: str,
-) -> DbMriScanIdentificationError:
+) -> DbMriScanSessionIdentificationError:
     """
-    Register an MRI scan identification error in the database using the provided information,
-    or return the existing error if it already exists.
+    Register an MRI scan session identification error in the database using the provided
+    information, or return the existing error if it already exists.
     """
 
     dicom_archive_id = dicom_archive.id if dicom_archive is not None else None
 
-    error = try_get_matching_mri_scan_identification_error(
+    error = try_get_matching_mri_scan_session_identification_error(
         env.db, dicom_archive_id, series_uid, echo_time, patient_name, reason,
     )
 
     if error is not None:
         return error
 
-    error = DbMriScanIdentificationError(
+    error = DbMriScanSessionIdentificationError(
         time_run         = datetime.now(),
         dicom_archive_id = dicom_archive_id,
         file_path        = file_path,
@@ -57,7 +59,7 @@ def register_mri_scan_identification_error(
     return error
 
 
-def register_mri_scan_classification_error(
+def register_mri_scan_protocol_identification_error(
     env: Env,
     file_path: Path,
     candidate: DbCandidate,
@@ -65,10 +67,10 @@ def register_mri_scan_classification_error(
     protocol_group: DbMriProtocolGroup | None,
     patient_name: str | None,
     scan_parameters: dict[str, Any],
-) -> DbMriScanClassificationError:
+) -> DbMriScanProtocolIdentificationError:
     """
-    Register an MRI scan classification error in the database using the provided information,
-    or return the existing error if it already exists.
+    Register an MRI scan protocol identification error in the database using the provided
+    information, or return the existing error if it already exists.
     """
 
     dicom_archive_id = dicom_archive.id if dicom_archive is not None else None
@@ -77,14 +79,14 @@ def register_mri_scan_classification_error(
     echo_number = map_non_none(scan_parameters.get('EchoNumber'), repr)
     phase_direction = scan_parameters.get('PhaseEncodingDirection')
 
-    scan = try_get_matching_mri_scan_classification_error(
+    scan = try_get_matching_mri_scan_protocol_identification_error(
         env.db, dicom_archive_id, series_uid, echo_time, echo_number, phase_direction,
     )
 
     if scan is not None:
         return scan
 
-    scan = DbMriScanClassificationError(
+    scan = DbMriScanProtocolIdentificationError(
         candidate_id             = candidate.id,
         pscid                    = candidate.psc_id,
         dicom_archive_id         = dicom_archive_id,
@@ -116,7 +118,7 @@ def register_mri_scan_classification_error(
     return scan
 
 
-def register_mri_scan_validation_error(
+def register_mri_scan_protocol_validation_error(
     env: Env,
     session: DbSession,
     dicom_archive: DbDicomArchive | None,
@@ -134,15 +136,15 @@ def register_mri_scan_validation_error(
     value: str | None,
     valid_range: str | None,
     valid_regex: str | None,
-) -> DbMriScanValidationError:
+) -> DbMriScanProtocolValidationError:
     """
-    Register an MRI scan validation error in the database using the provided information,
+    Register an MRI scan protocol validation error in the database using the provided information,
     or return the existing error if it already exists.
     """
 
     dicom_archive_id = dicom_archive.id if dicom_archive is not None else None
 
-    violation = try_get_matching_mri_scan_validation_error(
+    violation = try_get_matching_mri_scan_protocol_validation_error(
         env.db, dicom_archive_id, series_uid, echo_time, echo_number, phase_encoding_direction,
         scan_type.id, severity, header, value, valid_range, valid_regex,
     )
@@ -150,7 +152,7 @@ def register_mri_scan_validation_error(
     if violation is not None:
         return violation
 
-    violation = DbMriScanValidationError(
+    violation = DbMriScanProtocolValidationError(
         time_run                 = datetime.now(),
         dicom_archive_id         = dicom_archive_id,
         candidate_id             = session.candidate_id,

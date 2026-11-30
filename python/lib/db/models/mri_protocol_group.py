@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-import lib.db.models.mri_scan_classification_error as db_mri_scan_classification_error
+import lib.db.models.mri_scan_protocol_identification_error as db_mri_scan_protocol_identification_error
 from lib.db.base import Base
 
 
@@ -10,5 +10,5 @@ class DbMriProtocolGroup(Base):
     id   : Mapped[int] = mapped_column('MriProtocolGroupID', primary_key=True)
     name : Mapped[str] = mapped_column('Name')
 
-    scan_classification_errors: Mapped['db_mri_scan_classification_error.DbMriScanClassificationError'] \
-        = relationship('DbMriScanClassificationError', back_populates='protocol_group')
+    scan_protocol_identification_errors: Mapped['db_mri_scan_protocol_identification_error.DbMriScanProtocolIdentificationError'] \
+        = relationship('DbMriScanProtocolIdentificationError', back_populates='protocol_group')

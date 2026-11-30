@@ -34,7 +34,7 @@ class MriCandidateErrors:
         self.db = db
         self.verbose = verbose
 
-    @deprecated('Use `lib.imaging_lib.mri_scan_errors.register_mri_scan_identification_error` instead.')
+    @deprecated('Use `lib.imaging_lib.mri_scan_errors.register_mri_scan_session_identification_error` instead.')
     def insert_mri_candidate_errors(self, field_value_dict):
         """
         Inserts a row into the MRICandidateErrors table with information present in the

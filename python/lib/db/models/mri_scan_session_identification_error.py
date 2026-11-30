@@ -9,7 +9,7 @@ from lib.db.base import Base
 from lib.db.decorators.string_path import StringPath
 
 
-class DbMriScanIdentificationError(Base):
+class DbMriScanSessionIdentificationError(Base):
     __tablename__ = 'MRICandidateErrors'
 
     id                       : Mapped[int]          = mapped_column('ID', primary_key=True)

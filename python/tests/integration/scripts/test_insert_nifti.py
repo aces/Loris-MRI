@@ -5,8 +5,12 @@ from pathlib import Path
 
 from lib.db.queries.file import try_get_file_with_unique_combination
 from lib.db.queries.file_parameter import try_get_parameter_value_with_file_id_parameter_name
-from lib.db.queries.mri_scan_classification_error import get_scan_classification_errors_with_unique_series_combination
-from lib.db.queries.mri_scan_validation_error import get_scan_validation_errors_with_unique_series_combination
+from lib.db.queries.mri_scan_protocol_identification_error import (
+    get_scan_protocol_identification_errors_with_unique_series_combination,
+)
+from lib.db.queries.mri_scan_protocol_validation_error import (
+    get_scan_protocol_validation_errors_with_unique_series_combination,
+)
 from lib.db.queries.mri_upload import get_mri_upload_with_patient_name
 from lib.exitcode import (
     FILE_NOT_UNIQUE,
@@ -274,13 +278,13 @@ def test_nifti_already_inserted():
     assert process.stdout == ""
 
 
-def test_nifti_mri_scan_classification_error_features():
+def test_nifti_mri_scan_protocol_identification_error_features():
     """
-    Test the following NIfTI scan classification error features:
+    Test the following NIfTI scan protocol identification error features:
     - provide a scan with no matching protocol and check that it gets recorded as a scan
-      classification error
-    - re-run the script on the same scan and check that no duplicate scan classification errors
-      have been saved
+      protocol identification error
+    - re-run the script on the same scan and check that no duplicate scan protocol
+      identification errors have been saved
     - re-run the script on the same scan with specification of the scan type as an argument to the
       script and check that it got inserted into the files table (in addition, test not creating the
     pic for the scan and make sure
@@ -312,7 +316,7 @@ def test_nifti_mri_scan_classification_error_features():
 
     # Check that the expected data has been inserted in the database in the proper table
     mri_upload = get_mri_upload_with_patient_name(db, 'ROM184_400184_V3')
-    scan_classification_errors = get_scan_classification_errors_with_unique_series_combination(
+    scan_protocol_identification_errors = get_scan_protocol_identification_errors_with_unique_series_combination(
         db,
         series_uid,
         str(echo_time),
@@ -321,17 +325,17 @@ def test_nifti_mri_scan_classification_error_features():
     )
     # Check that the NIfTI file was not inserted in files table
     assert mri_upload.session and len(mri_upload.session.files) == 1
-    # Check that a scan classification error was recorded for the NIfTI file
-    assert scan_classification_errors is not None and len(scan_classification_errors) == 1
-    scan_classification_error = scan_classification_errors[0]
+    # Check that a scan protocol identification error was recorded for the NIfTI file
+    assert scan_protocol_identification_errors is not None and len(scan_protocol_identification_errors) == 1
+    scan_protocol_identification_error = scan_protocol_identification_errors[0]
 
     # Check that the NIfTI file can be found on the disk
-    assert scan_classification_error.file_path is not None
-    assert os.path.exists(os.path.join('/data/loris/', scan_classification_error.file_path))
+    assert scan_protocol_identification_error.file_path is not None
+    assert os.path.exists(os.path.join('/data/loris/', scan_protocol_identification_error.file_path))
 
-    # Rerun the script to test that it did not duplicate the scan classification error
+    # Rerun the script to test that it did not duplicate the scan protocol identification error
     # Note: need to copy the unclassified scan into incoming to rerun the script
-    new_nifti_path = os.path.join('/data/loris/', scan_classification_error.file_path)
+    new_nifti_path = os.path.join('/data/loris/', scan_protocol_identification_error.file_path)
     new_json_path = new_nifti_path.replace('.nii.gz', '.json')
     shutil.copyfile(new_nifti_path, nifti_path)
     shutil.copyfile(new_json_path, json_path)
@@ -347,15 +351,15 @@ def test_nifti_mri_scan_classification_error_features():
     assert expected_stderr in process.stderr
     assert process.stdout == ""
 
-    # Check that there is still only 1 matching scan classification error
-    scan_classification_errors = get_scan_classification_errors_with_unique_series_combination(
+    # Check that there is still only 1 matching scan protocol identification error
+    scan_protocol_identification_errors = get_scan_protocol_identification_errors_with_unique_series_combination(
         db,
         series_uid,
         str(echo_time),
         echo_number,
         phase_encoding_direction
     )
-    assert len(scan_classification_errors) == 1
+    assert len(scan_protocol_identification_errors) == 1
 
     # Rerun the script and specify the scan type as an argument
     # Note: need to recopy the unclassified scan into incoming to rerun the script
@@ -408,12 +412,12 @@ def test_nifti_mri_scan_classification_error_features():
     })
 
 
-def test_nifti_mri_scan_validation_error_exclude_features():
+def test_nifti_mri_scan_protocol_validation_error_exclude_features():
     """
-    Test the following NIfTI scan validation error exclusion features:
-    - provide a scan that fails exclusionary checks and check that a scan validation error
+    Test the following NIfTI scan protocol validation error exclusion features:
+    - provide a scan that fails exclusionary checks and check that a scan protocol validation error
       is recorded
-    - re-run the script on the same scan and check that no duplicate scan validation errors
+    - re-run the script on the same scan and check that no duplicate scan protocol validation errors
       have been saved
     - re-run the script on the same scan with option to bypass the extra checks and check that the
       file got inserted in the files table (in addition, test not creating the pic for the scan and
@@ -458,7 +462,7 @@ def test_nifti_mri_scan_validation_error_exclude_features():
 
     # Check that the expected data has been inserted in the database in the proper table
     mri_upload = get_mri_upload_with_patient_name(db, 'ROM184_400184_V3')
-    scan_validation_errors = get_scan_validation_errors_with_unique_series_combination(
+    scan_protocol_validation_errors = get_scan_protocol_validation_errors_with_unique_series_combination(
         db,
         series_uid,
         str(echo_time),
@@ -468,16 +472,16 @@ def test_nifti_mri_scan_validation_error_exclude_features():
     # Check that the NIfTI file was not inserted in files table (original file + unclassified scan
     # force-inserted above)
     assert mri_upload.session and len(mri_upload.session.files) == 2
-    # Check that a scan validation error was recorded and its file exists on disk
-    assert len(scan_validation_errors) == 1
-    scan_validation_error = scan_validation_errors[0]
-    assert scan_validation_error.file_path is not None
-    assert scan_validation_error.severity == 'exclude'
+    # Check that a scan protocol validation error was recorded and its file exists on disk
+    assert len(scan_protocol_validation_errors) == 1
+    scan_protocol_validation_error = scan_protocol_validation_errors[0]
+    assert scan_protocol_validation_error.file_path is not None
+    assert scan_protocol_validation_error.severity == 'exclude'
 
     # Check that the NIfTI file can be found in the filesystem
-    assert os.path.exists(os.path.join('/data/loris/', scan_validation_error.file_path))
+    assert os.path.exists(os.path.join('/data/loris/', scan_protocol_validation_error.file_path))
     # Check that the rest of the expected files have been created
-    new_nifti_path = os.path.join('/data/loris/', scan_validation_error.file_path)
+    new_nifti_path = os.path.join('/data/loris/', scan_protocol_validation_error.file_path)
     new_json_path = new_nifti_path.replace('.nii.gz', '.json')
     new_bval_path = new_nifti_path.replace('.nii.gz', '.bval')
     new_bvec_path = new_nifti_path.replace('.nii.gz', '.bvec')
@@ -485,7 +489,7 @@ def test_nifti_mri_scan_validation_error_exclude_features():
     assert os.path.exists(new_bval_path)
     assert os.path.exists(new_bvec_path)
 
-    # Rerun the script to test that it did not duplicate the scan validation error
+    # Rerun the script to test that it did not duplicate the scan protocol validation error
     # Note: need to copy the scan that failed validation into incoming to rerun the script
     shutil.copyfile(new_nifti_path, nifti_path)
     shutil.copyfile(new_json_path, json_path)
@@ -505,14 +509,14 @@ def test_nifti_mri_scan_validation_error_exclude_features():
     assert expected_stderr in process.stderr
     assert process.stdout == ""
 
-    scan_validation_errors = get_scan_validation_errors_with_unique_series_combination(
+    scan_protocol_validation_errors = get_scan_protocol_validation_errors_with_unique_series_combination(
         db,
         series_uid,
         str(echo_time),
         echo_number,
         phase_encoding_direction
     )
-    assert len(scan_validation_errors) == 1
+    assert len(scan_protocol_validation_errors) == 1
 
     # Rerun the script with bypassing the extra checks
     # Note: need to recopy the scan that failed validation into incoming to rerun the script
@@ -573,9 +577,9 @@ def test_nifti_mri_scan_validation_error_exclude_features():
     })
 
 
-def test_dwi_insertion_with_mri_scan_validation_error_warning():
+def test_dwi_insertion_with_mri_scan_protocol_validation_error_warning():
     """
-    Test insertion of a DWI file with a scan validation error of warning severity.
+    Test insertion of a DWI file with a scan protocol validation error of warning severity.
     """
     db = get_integration_database_session()
 
@@ -613,7 +617,7 @@ def test_dwi_insertion_with_mri_scan_validation_error_warning():
         echo_number,
         phase_encoding_direction
     )
-    scan_validation_errors = get_scan_validation_errors_with_unique_series_combination(
+    scan_protocol_validation_errors = get_scan_protocol_validation_errors_with_unique_series_combination(
         db,
         series_uid,
         str(echo_time),
@@ -623,14 +627,14 @@ def test_dwi_insertion_with_mri_scan_validation_error_warning():
 
     # Check that the NIfTI file was inserted in `files` and `mri_violations_log` tables
     assert file is not None
-    assert len(scan_validation_errors) == 1
-    scan_validation_error = scan_validation_errors[0]
-    assert scan_validation_error.file_path is not None
-    assert scan_validation_error.severity == 'warning'
+    assert len(scan_protocol_validation_errors) == 1
+    scan_protocol_validation_error = scan_protocol_validation_errors[0]
+    assert scan_protocol_validation_error.file_path is not None
+    assert scan_protocol_validation_error.severity == 'warning'
 
     # Check that all files related to that image have been properly linked in the database
     file_base_rel_path = 'assembly_bids/sub-400184/ses-V3/dwi/sub-400184_ses-V3_acq-25dir_run-1_dwi'
-    assert scan_validation_error.file_path \
+    assert scan_protocol_validation_error.file_path \
            == file.path \
            == Path(f'{file_base_rel_path}.nii.gz')
     file_json_data = try_get_parameter_value_with_file_id_parameter_name(db, file.id, 'bids_json_file')

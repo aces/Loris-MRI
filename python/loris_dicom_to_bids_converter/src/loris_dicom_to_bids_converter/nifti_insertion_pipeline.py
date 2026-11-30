@@ -16,9 +16,9 @@ from lib.get_session_info import SessionConfigError, get_dicom_archive_session_i
 from lib.imaging_lib.file import register_mri_file
 from lib.imaging_lib.file_parameter import register_mri_file_parameters
 from lib.imaging_lib.mri_scan_errors import (
-    register_mri_scan_classification_error,
-    register_mri_scan_identification_error,
-    register_mri_scan_validation_error,
+    register_mri_scan_protocol_identification_error,
+    register_mri_scan_protocol_validation_error,
+    register_mri_scan_session_identification_error,
 )
 from lib.imaging_lib.nifti import add_nifti_spatial_file_parameters
 from lib.imaging_lib.nifti_pic import create_nifti_preview_picture
@@ -249,7 +249,7 @@ class NiftiInsertionPipeline(BasePipeline):
 
             log_verbose(self.env, f"Found scanner ID: {self.mri_scanner.id}")
         except SessionConfigError as error:
-            register_mri_scan_identification_error(
+            register_mri_scan_session_identification_error(
                 self.env,
                 self.dicom_archive.patient_name,
                 self.dicom_archive,
@@ -303,7 +303,7 @@ class NiftiInsertionPipeline(BasePipeline):
         nifti_pname = self.json_file_dict["PatientName"]
         if self.dicom_archive.patient_name != nifti_pname:
             err_msg = "PatientName in DICOM and NIfTI files differ."
-            register_mri_scan_identification_error(
+            register_mri_scan_session_identification_error(
                 self.env,
                 nifti_pname,
                 self.dicom_archive,
@@ -606,7 +606,7 @@ class NiftiInsertionPipeline(BasePipeline):
         else:
             protocol_group = None
 
-        register_mri_scan_classification_error(
+        register_mri_scan_protocol_identification_error(
             self.env,
             Path(self.trashbin_nifti_rel_path),
             self.session.candidate,
@@ -637,7 +637,7 @@ class NiftiInsertionPipeline(BasePipeline):
 
         for violation in violations_list:
             value = violation['Value']
-            register_mri_scan_validation_error(
+            register_mri_scan_protocol_validation_error(
                 self.env,
                 session=self.session,
                 dicom_archive=self.dicom_archive,
