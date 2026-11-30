@@ -33,7 +33,7 @@ dependencies = [
 ]
 
 [project.scripts]
-check-orm-sql-sync = "scripts.check_orm_sql_sync:main"
+check-orm-sql-sync  = "scripts.check_orm_sql_sync:main"
 create-ephys-chunks = "scripts.create_ephys_chunks:main"
 create-nifti-pic    = "scripts.create_nifti_pic:main"
 
