@@ -18,7 +18,7 @@ dependencies = [
     "nibabel",
     "nilearn",
     "numpy",
-    "pybids==0.17.0",
+    "pybids==0.22.0",
     "python-dateutil",
     "requests",
     "scipy",
