@@ -7,6 +7,7 @@ license = "GPL-3.0-or-later"
 requires-python = ">= 3.11"
 dependencies = [
     "google",
+    "loris-utils",
     "mne",
     "mne-bids>=0.14",
     "numpy",

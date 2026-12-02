@@ -3,14 +3,14 @@
 import argparse
 import shutil
 
+from loris_utils.cli import cli_int_argument
 from loris_utils.path import get_path_stem
 
-import lib.exitcode
 from lib.config_file import load_config
 from lib.db.queries.physio_file import try_get_physio_file_with_id
 from lib.db.queries.physio_parameter import try_get_physio_file_parameter_with_file_id_name
 from lib.env import Env
-from lib.logging import log, log_error_exit, log_warning
+from lib.logging import log, log_warning
 from lib.make_env import make_env
 from lib.physio.chunking import create_physio_channels_chunks, get_dataset_chunks_dir_path
 
@@ -27,14 +27,14 @@ def main():
 
     parser.add_argument(
         '-s', '--smallest-id',
-        type=int,
+        type=cli_int_argument(min=1),
         required=True,
         help="Smallest electrophysiology file ID to chunk."
     )
 
     parser.add_argument(
         '-l', '--largest-id',
-        type=int,
+        type=cli_int_argument(min=1),
         required=True,
         help="Largest electrophysiology file ID to chunk."
     )
@@ -53,15 +53,11 @@ def main():
 
     args = parser.parse_args()
 
-    config_file = load_config(args.profile)
-    env = make_env('mass_electrophysiology_chunking', {}, config_file, args.verbose)
+    if args.smallest_id > args.largest_id:
+        parser.error("The --smallest-id value must be less than or equal to --largest-id")
 
-    if not (args.smallest_id <= args.largest_id):
-        log_error_exit(
-            env,
-            "The --smallest-id value should be smaller than the --largest-id value",
-            lib.exitcode.INVALID_ARG,
-        )
+    config_file = load_config(args.profile)
+    env = make_env('create-ephys-chunks', args, config_file, args.verbose)
 
     # Run the chunking script on electrophysiology files with an ID between the smallest and largest
     # IDs.
