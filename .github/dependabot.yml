@@ -5,8 +5,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    labels:
+      - "Area: Dependencies"
+      - "Language: Python"
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    labels:
+      - "Area: Dependencies"
+      - "Area: CI"
