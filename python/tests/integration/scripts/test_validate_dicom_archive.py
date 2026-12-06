@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from lib.db.queries.mri_upload import get_mri_upload_with_patient_name
-from lib.exitcode import SELECT_FAILURE, SUCCESS
+from lib.exitcode import INVALID_ARG, SELECT_FAILURE, SUCCESS
 from tests.util.database import get_integration_database_session
 from tests.util.run_integration_script import run_integration_script
 
@@ -21,7 +21,7 @@ def test_missing_upload_id_arg():
     ])
 
     # Check return code, STDOUT and STDERR
-    assert process.returncode == 2
+    assert process.returncode == INVALID_ARG
     assert process.stdout == ""
     assert "the following arguments are required: -u/--upload-id" in process.stderr
 
@@ -43,7 +43,7 @@ def test_missing_tarchive_path_arg():
     ])
 
     # Check return code, STDOUT and STDERR
-    assert process.returncode == 2
+    assert process.returncode == INVALID_ARG
     assert process.stdout == ""
     assert "the following arguments are required: -t/--dicom-archive-path" in process.stderr
 
@@ -66,7 +66,7 @@ def test_invalid_arg():
     ])
 
     # Check return code, STDOUT and STDERR
-    assert process.returncode == 2
+    assert process.returncode == INVALID_ARG
     assert process.stdout == ""
     assert "unrecognized arguments: --invalid-arg" in process.stderr
 
@@ -89,7 +89,7 @@ def test_invalid_tarchive_path_arg():
     ])
 
     # Check return code, STDOUT and STDERR
-    assert process.returncode == 2
+    assert process.returncode == INVALID_ARG
     assert process.stdout == ""
     assert f"argument -t/--dicom-archive-path: {INVALID_TARCHIVE_PATH!r} does not exist" in process.stderr
 

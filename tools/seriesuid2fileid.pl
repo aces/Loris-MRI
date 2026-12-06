@@ -45,6 +45,7 @@ use File::Basename;
 use Term::ANSIColor qw(:constants);
 use Getopt::Tabular;
 use NeuroDB::DBI;
+use NeuroDB::ExitCodes;
 
 my $profile = undef;
 my $profile_desc = "name of config file in ../config";
@@ -103,7 +104,7 @@ if ( $profile && !@Settings::db ) {
   print "\n\tERROR: You don't have a
     configuration file named '$profile' in:
     $ENV{LORIS_CONFIG} \n\n";
-  exit 2;
+  exit $NeuroDB::ExitCodes::PROFILE_FAILURE;
 }
 
 my $dbh = &NeuroDB::DBI::connect_to_db(@Settings::db);

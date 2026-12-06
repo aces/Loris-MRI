@@ -152,7 +152,7 @@ if (!$profile ) {
 if ($profile && !@Settings::db) {
     print "\n\tERROR: You don't have a configuration file named ".
         "'$profile' in:  $ENV{LORIS_CONFIG}/ \n\n";
-    exit 2;
+    exit $NeuroDB::ExitCodes::PROFILE_FAILURE;
 }
 
 

@@ -7,11 +7,11 @@ SUCCESS = 0  # yeah!! Success!!
 
 # -- Common input error checks & setting failures (exit codes from 1 to 19)
 GETOPT_FAILURE      = 1  # if no getOptions were set
-PROFILE_FAILURE     = 2  # if no profile file specified
+INVALID_ARG         = 2  # if one of the program argument is invalid
 MISSING_ARG         = 3  # if missing script's argument(s)
 DB_SETTINGS_FAILURE = 4  # if DB settings in profile file are not set
 INVALID_PATH        = 5  # if path to file or folder does not exist
-INVALID_ARG         = 6  # if one of the program argument is invalid
+PROFILE_FAILURE     = 6  # if no profile file specified
 INVALID_IMPORT      = 7  # if an import statement failed
 S3_SETTINGS_FAILURE = 8  # if S3 settings in profile file are not properly set
 
