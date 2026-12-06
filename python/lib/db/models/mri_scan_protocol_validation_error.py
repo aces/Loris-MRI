@@ -44,5 +44,5 @@ class DbMriScanProtocolValidationError(Base):
         = relationship('DbCandidate', back_populates='mri_scan_protocol_validation_errors')
     scan_type            : Mapped['db_mri_scan_type.DbMriScanType | None'] \
         = relationship('DbMriScanType', back_populates='scan_protocol_validation_errors')
-    protocol_check_group : Mapped['db_mri_protocol_check_group.DbMriProtocolCheckGroup | None'] \
-        = relationship('DbMriProtocolCheckGroup', back_populates='scan_protocol_validation_errors')
+    check_group          : Mapped['db_mri_protocol_check_group.DbMriProtocolCheckGroup | None'] \
+        = relationship('DbMriProtocolCheckGroup', back_populates='scan_validation_errors')

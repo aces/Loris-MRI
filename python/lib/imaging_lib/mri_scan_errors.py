@@ -6,6 +6,7 @@ from loris_utils.iter import map_non_none
 
 from lib.db.models.candidate import DbCandidate
 from lib.db.models.dicom_archive import DbDicomArchive
+from lib.db.models.mri_protocol_check import DbMriProtocolCheck
 from lib.db.models.mri_protocol_group import DbMriProtocolGroup
 from lib.db.models.mri_scan_protocol_identification_error import DbMriScanProtocolIdentificationError
 from lib.db.models.mri_scan_protocol_validation_error import DbMriScanProtocolValidationError
@@ -129,8 +130,7 @@ def register_mri_scan_protocol_validation_error(
     echo_time: float | None,
     echo_number: str | None,
     phase_encoding_direction: str | None,
-    protocol_check_group_id: int | None,
-    check_id: int | None,
+    protocol_check: DbMriProtocolCheck,
     severity: str,
     header: str,
     value: str | None,
@@ -144,15 +144,16 @@ def register_mri_scan_protocol_validation_error(
 
     dicom_archive_id = dicom_archive.id if dicom_archive is not None else None
 
-    violation = try_get_matching_mri_scan_protocol_validation_error(
+    error = try_get_matching_mri_scan_protocol_validation_error(
         env.db, dicom_archive_id, series_uid, echo_time, echo_number, phase_encoding_direction,
         scan_type.id, severity, header, value, valid_range, valid_regex,
+        protocol_check.group.id,
     )
 
-    if violation is not None:
-        return violation
+    if error is not None:
+        return error
 
-    violation = DbMriScanProtocolValidationError(
+    error = DbMriScanProtocolValidationError(
         time_run                 = datetime.now(),
         dicom_archive_id         = dicom_archive_id,
         candidate_id             = session.candidate_id,
@@ -164,8 +165,8 @@ def register_mri_scan_protocol_validation_error(
         echo_time                = echo_time,
         echo_number              = echo_number,
         phase_encoding_direction = phase_encoding_direction,
-        protocol_check_group_id  = protocol_check_group_id,
-        check_id                 = check_id,
+        protocol_check_group_id  = protocol_check.group.id,
+        check_id                 = protocol_check.id,
         severity                 = severity,
         header                   = header,
         value                    = value,
@@ -173,7 +174,7 @@ def register_mri_scan_protocol_validation_error(
         valid_regex              = valid_regex,
     )
 
-    env.db.add(violation)
+    env.db.add(error)
     env.db.flush()
 
-    return violation
+    return error

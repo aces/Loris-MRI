@@ -1,30 +1,49 @@
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
 import nibabel as nib
 
 
-def add_nifti_spatial_file_parameters(nifti_path: Path, file_parameters: dict[str, Any]):
+@dataclass(frozen=True)
+class NiftiSpatialInfo:
     """
-    Read a NIfTI image and add its spatial properties to the file parameters dictionary.
+    Image dimensions and voxel sizes read from a NIfTI header.
     """
 
-    img = nib.load(nifti_path)  # type: ignore
+    xspace: int
+    yspace: int
+    zspace: int
+    xstep: float
+    ystep: float
+    zstep: float
+    time: int | None
 
-    # Add the voxel step parameters from the NIfTI file header.
-    zooms = cast(tuple[float, ...], img.header.get_zooms())  # type: ignore
-    file_parameters['xstep'] = zooms[0]
-    file_parameters['ystep'] = zooms[1]
-    file_parameters['zstep'] = zooms[2]
+    @staticmethod
+    def from_file(path: Path) -> 'NiftiSpatialInfo':
+        img = nib.load(path)  # type: ignore
 
-    # Add the time length parameters from the NIfTI file header.
-    shape = cast(tuple[int, ...], img.shape)  # type: ignore
-    file_parameters['xspace'] = shape[0]
-    file_parameters['yspace'] = shape[1]
-    file_parameters['zspace'] = shape[2]
+        zooms = cast(tuple[float, ...], img.header.get_zooms())  # type: ignore
+        shape = cast(tuple[int, ...], img.shape)  # type: ignore
 
-    # Add the time parameter if the image is a 4D dataset.
-    if len(shape) == 4:
-        file_parameters['time'] = shape[3]
-    else:
-        file_parameters['time'] = None
+        return NiftiSpatialInfo(
+            xspace=shape[0], yspace=shape[1], zspace=shape[2],
+            xstep=zooms[0], ystep=zooms[1], zstep=zooms[2],
+            time=shape[3] if len(shape) == 4 else None,
+        )
+
+
+def add_nifti_spatial_file_parameters(spatial_info: NiftiSpatialInfo, file_parameters: dict[str, Any]):
+    """
+    Add the NIfTI spatial properties to the LORIS parameter dictionary.
+    """
+
+    file_parameters.update({
+        'xspace': spatial_info.xspace,
+        'yspace': spatial_info.yspace,
+        'zspace': spatial_info.zspace,
+        'xstep': spatial_info.xstep,
+        'ystep': spatial_info.ystep,
+        'zstep': spatial_info.zstep,
+        'time': spatial_info.time,
+    })

@@ -16,9 +16,6 @@ class DbMriProtocolGroupTarget(Base):
     cohort_id         : Mapped[int | None] = mapped_column('CohortID', ForeignKey('cohort.CohortID'))
     visit_label       : Mapped[str | None] = mapped_column('Visit_label')
 
-    project        : Mapped['db_project.DbProject | None'] \
-        = relationship('DbProject')
-    cohort         : Mapped['db_cohort.DbCohort | None'] \
-        = relationship('DbCohort')
-    protocol_group : Mapped['db_mri_protocol_group.DbMriProtocolGroup'] \
-        = relationship('DbMriProtocolGroup')
+    project : Mapped['db_project.DbProject | None']              = relationship('DbProject')
+    cohort  : Mapped['db_cohort.DbCohort | None']                = relationship('DbCohort')
+    group   : Mapped['db_mri_protocol_group.DbMriProtocolGroup'] = relationship('DbMriProtocolGroup', back_populates='targets')
