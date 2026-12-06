@@ -4,14 +4,14 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 import lib.exitcode
 from lib.db.queries.bids_mri_scan_type import try_get_bids_mri_scan_type_with_scan_type_id
 from lib.db.queries.dicom_archive import try_get_dicom_archive_series_with_series_uid_echo_time
 from lib.db.queries.file import try_get_file_with_hash, try_get_file_with_unique_combination
-from lib.db.queries.mri_protocol_group import try_get_mri_protocol_group_with_id
-from lib.db.queries.mri_scan_type import try_get_mri_scan_type_with_id, try_get_mri_scan_type_with_name
+from lib.db.queries.mri_scan_type import try_get_mri_scan_type_with_name
 from lib.get_session_info import SessionConfigError, get_dicom_archive_session_info
 from lib.imaging_lib.file import register_mri_file
 from lib.imaging_lib.file_parameter import register_mri_file_parameters
@@ -20,15 +20,17 @@ from lib.imaging_lib.mri_scan_errors import (
     register_mri_scan_protocol_validation_error,
     register_mri_scan_session_identification_error,
 )
-from lib.imaging_lib.nifti import add_nifti_spatial_file_parameters
+from lib.imaging_lib.nifti import NiftiSpatialInfo, add_nifti_spatial_file_parameters
 from lib.imaging_lib.nifti_pic import create_nifti_preview_picture
+from lib.imaging_lib.protocol_identification import MriProtocolIdentificationError, identify_mri_scan_type
+from lib.imaging_lib.protocol_validation import MriProtocolValidationError, validate_mri_scan_protocol
 from lib.logging import log_error_exit, log_verbose
 from loris_bids_importer.file_type import get_check_bids_imaging_file_type_from_extension
 from loris_bids_importer.mri.sidecar import add_bids_mri_sidecar_file_parameters, get_bids_mri_sidecar_session_info
 from loris_bids_utils.mri.sidecar import BidsMriSidecarJsonFile
 from loris_bids_utils.path import build_bids_file_name, build_bids_modality_path
 from loris_utils.crypto import compute_file_blake2b_hash, compute_file_md5_hash
-from loris_utils.iter import map_non_none
+from loris_utils.iter import list_filter, map_non_none
 from loris_utils.path import get_path_extension
 
 from loris_dicom_to_bids_converter.base_pipeline import BasePipeline
@@ -99,7 +101,8 @@ class NiftiInsertionPipeline(BasePipeline):
         if self.sidecar_json is not None:
             add_bids_mri_sidecar_file_parameters(self.env, self.sidecar_json, self.json_file_dict)
 
-        add_nifti_spatial_file_parameters(self.nifti_path, self.json_file_dict)
+        self.spatial_info = NiftiSpatialInfo.from_file(self.nifti_path)
+        add_nifti_spatial_file_parameters(self.spatial_info, self.json_file_dict)
 
         # ---------------------------------------------------------------------------------
         # Determine subject IDs based on DICOM headers and validate the IDs against the DB
@@ -116,17 +119,21 @@ class NiftiInsertionPipeline(BasePipeline):
         # ------------------------------------------------------------------------------------------
         # Determine acquisition protocol (or register into mri_protocol_violated_scans and exits)
         # ------------------------------------------------------------------------------------------
-        scan_type_id, self.mri_protocol_group_id = self._determine_acquisition_protocol()
-        self.scan_type = try_get_mri_scan_type_with_id(self.env.db, scan_type_id)
+        self.protocol_group = None
         if not self.loris_scan_type:
-            if self.scan_type is None:
+            try:
+                self.scan_type, self.protocol_group = identify_mri_scan_type(
+                    self.env, self.session, self.mri_scanner, self.sidecar_json, self.spatial_info,
+                )
+            except MriProtocolIdentificationError as error:
+                self.protocol_group = error.protocol_group
                 self._move_to_trashbin()
                 self._register_protocol_violated_scan()
                 if self.nifti_s3_url:  # push violations to S3 if provided file was on S3
                     self._run_push_to_s3_pipeline()
                 log_error_exit(
                     self.env,
-                    f"{self.nifti_path}'s acquisition protocol is 'unknown'.",
+                    f"Could not identify the scan type of {self.nifti_path}: {error}",
                     lib.exitcode.UNKNOWN_PROTOCOL,
                 )
         else:
@@ -163,18 +170,13 @@ class NiftiInsertionPipeline(BasePipeline):
         # ------------------------------------------------------------------------------------------
         # Run extra file checks to determine possible protocol violations
         # ------------------------------------------------------------------------------------------
-        self.warning_violations_list = []
-        self.exclude_violations_list = []
+        violations_list = []
         if not self.bypass_extra_checks:
-            self.violations_summary = self.imaging_obj.run_extra_file_checks(
-                self.session.project_id,
-                self.session.cohort_id,
-                self.session.visit_label,
-                self.scan_type.id,
-                self.json_file_dict
+            violations_list = validate_mri_scan_protocol(
+                self.env, self.session, self.scan_type, self.sidecar_json, self.spatial_info,
             )
-            self.warning_violations_list = self.violations_summary['warning']
-            self.exclude_violations_list = self.violations_summary['exclude']
+        self.warning_violations_list = list_filter(violations_list, lambda violation: violation.severity == 'warning')
+        self.exclude_violations_list = list_filter(violations_list, lambda violation: violation.severity == 'exclude')
 
         # ------------------------------------------------------------------------------------------
         # Register files in the proper tables
@@ -189,7 +191,7 @@ class NiftiInsertionPipeline(BasePipeline):
                 self.env,
                 (
                     f"{self.nifti_path} violates exclusionary checks listed in mri_protocol_checks."
-                    f" List of violations are: {self.exclude_violations_list}"
+                    f" Violations: {' | '.join(map(str, self.exclude_violations_list))}"
                 ),
                 lib.exitcode.UNKNOWN_PROTOCOL,
             )
@@ -268,21 +270,14 @@ class NiftiInsertionPipeline(BasePipeline):
 
     def _load_json_sidecar_file(self):
         """
-        Loads the JSON file content into a dictionary.
-
-        Note: if no JSON file was provided to the pipeline, the function will return an empty
-        dictionary so that information to be stored in <parameter_file> will be added to the JSON
-        dictionary later on.
-
-        :return: dictionary with the information present in the JSON file
-         :rtype: dict
+        Load the JSON sidecar if a path was provided.
         """
-        sidecar_json_path = Path(self.options_dict["json_path"]["value"])
 
-        if not sidecar_json_path:
+        json_path = self.options_dict["json_path"]["value"]
+        if json_path is None:
             return None
 
-        return BidsMriSidecarJsonFile(sidecar_json_path)
+        return BidsMriSidecarJsonFile(Path(json_path))
 
     def _validate_nifti_patient_name_with_dicom_patient_name(self):
         """
@@ -375,34 +370,6 @@ class NiftiInsertionPipeline(BasePipeline):
 
         if error_msg:
             log_error_exit(self.env, error_msg, lib.exitcode.FILE_NOT_UNIQUE)
-
-    def _determine_acquisition_protocol(self):
-        """
-        Determines the acquisition protocol of the NIfTI file.
-
-        :return: identified acquisition protocol ID for the NIfTI file
-         :rtype: int
-        """
-
-        scan_param = self.json_file_dict
-
-        # get the list of lines in the mri_protocol table that apply to the given scan based on the
-        # protocol group
-        protocols_list = self.imaging_obj.get_list_of_eligible_protocols_based_on_session_info(
-            self.session.project_id,
-            self.session.cohort_id,
-            self.session.site_id,
-            self.session.visit_label,
-            self.mri_scanner.id,
-        )
-
-        protocol_info = self.imaging_obj.get_acquisition_protocol_info(
-            protocols_list, self.nifti_path.name, scan_param, self.loris_scan_type
-        )
-
-        log_verbose(self.env, protocol_info['error_message'])
-
-        return protocol_info['scan_type_id'], protocol_info['mri_protocol_group_id']
 
     def _move_to_assembly_and_insert_file_info(self):
         """
@@ -601,24 +568,19 @@ class NiftiInsertionPipeline(BasePipeline):
         elif self.dicom_archive is not None:
             patient_name = self.dicom_archive.patient_name
 
-        if self.mri_protocol_group_id:
-            protocol_group = try_get_mri_protocol_group_with_id(self.env.db, self.mri_protocol_group_id)
-        else:
-            protocol_group = None
-
         register_mri_scan_protocol_identification_error(
             self.env,
             Path(self.trashbin_nifti_rel_path),
             self.session.candidate,
             self.dicom_archive,
-            protocol_group,
+            self.protocol_group,
             patient_name,
             self.json_file_dict,
         )
 
         self.env.db.commit()
 
-    def _register_violations_log(self, violations_list, file_rel_path):
+    def _register_violations_log(self, violations_list: Sequence[MriProtocolValidationError], file_rel_path):
         """
         Register the list of violations into the mri_violations_log table (one row per violation
         listed in violations_list).
@@ -636,7 +598,7 @@ class NiftiInsertionPipeline(BasePipeline):
             patient_name = self.dicom_archive.patient_name
 
         for violation in violations_list:
-            value = violation['Value']
+            value = violation.value
             register_mri_scan_protocol_validation_error(
                 self.env,
                 session=self.session,
@@ -648,13 +610,12 @@ class NiftiInsertionPipeline(BasePipeline):
                 echo_time=scan_param.get('EchoTime'),
                 echo_number=map_non_none(scan_param.get('EchoNumber'), repr),
                 phase_encoding_direction=scan_param.get('PhaseEncodingDirection'),
-                protocol_check_group_id=violation.get('MriProtocolChecksGroupID', self.mri_protocol_group_id),
-                check_id=violation.get('CheckID'),
-                severity=violation['Severity'],
-                header=violation['Header'],
+                protocol_check=violation.protocol_check,
+                severity=violation.severity,
+                header=violation.header,
                 value=str(value) if value is not None else None,
-                valid_range=violation['ValidRange'],
-                valid_regex=violation['ValidRegex'],
+                valid_range=','.join(f'{minimum}-{maximum}' for minimum, maximum in violation.ranges) or None,
+                valid_regex=','.join(violation.regexes) or None,
             )
 
         self.env.db.commit()

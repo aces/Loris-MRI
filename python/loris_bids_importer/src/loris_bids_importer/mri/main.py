@@ -9,7 +9,7 @@ from lib.db.queries.mri_scan_type import try_get_mri_scan_type_with_name
 from lib.env import Env
 from lib.imaging_lib.file import register_mri_file
 from lib.imaging_lib.file_parameter import register_mri_file_parameters
-from lib.imaging_lib.nifti import add_nifti_spatial_file_parameters
+from lib.imaging_lib.nifti import NiftiSpatialInfo, add_nifti_spatial_file_parameters
 from lib.imaging_lib.nifti_pic import create_nifti_preview_picture
 from lib.imaging_lib.scan_type import create_mri_scan_type
 from loris_bids_utils.info import BidsAcquisitionInfo
@@ -135,7 +135,8 @@ def import_bids_mri_acquisition(
         file_parameters['bids_json_file']              = json_loris_path
         file_parameters['bids_json_file_blake2b_hash'] = compute_file_blake2b_hash(acquisition.sidecar_file.path)
 
-    add_nifti_spatial_file_parameters(acquisition.nifti_path, file_parameters)
+    nifti_spatial_info = NiftiSpatialInfo.from_file(acquisition.nifti_path)
+    add_nifti_spatial_file_parameters(nifti_spatial_info, file_parameters)
     file_parameters['file_blake2b_hash'] = file_hash
 
     if bids_info.scans_file is not None and bids_info.scan_row is not None:

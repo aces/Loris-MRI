@@ -63,6 +63,16 @@ def get_bids_to_loris_parameter_types_dict(env: Env) -> dict[str, str]:
     return parameter_types_dict
 
 
+def get_loris_to_bids_parameter_types_dict(env: Env) -> dict[str, str]:
+    """
+    Get the LORIS to BIDS parameter type mapping from the database. The keys of the dictionary are
+    the LORIS parameter names, and its values are corresponding BIDS parameter names.
+    """
+
+    parameter_aliases = get_bids_to_loris_parameter_types_dict(env)
+    return {header: alias for alias, header in parameter_aliases.items()}
+
+
 def map_bids_to_loris_file_parameters(env: Env, file_parameters: dict[str, Any]):
     """
     Map the BIDS file parameters obtained from a BIDS JSON sidecar file with the corresponding

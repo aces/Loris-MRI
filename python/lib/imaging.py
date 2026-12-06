@@ -417,6 +417,10 @@ class Imaging:
         """
         return self.param_type_db_obj.get_bids_to_minc_mapping_dict()
 
+    @deprecated(
+        'Use `lib.imaging_lib.protocol_identification.identify_applicable_mri_protocol_group` '
+        'and `identify_applicable_mri_protocols` instead.'
+    )
     def get_list_of_eligible_protocols_based_on_session_info(self, project_id, cohort_id,
                                                              center_id, visit_label, scanner_id):
         """
@@ -556,6 +560,7 @@ class Imaging:
 
         return file_parameters
 
+    @deprecated('Use `lib.imaging_lib.protocol_identification.identify_mri_scan_type` instead.')
     def get_acquisition_protocol_info(self, protocols_list, nifti_name, scan_param, scan_type=None):
         """
         Get acquisition protocol information (scan_type_id or message to be printed in the log).
@@ -670,6 +675,7 @@ class Imaging:
 
         return list(dict.fromkeys(matching_protocols_list))
 
+    @deprecated('Use `lib.imaging_lib.protocol_identification.check_mri_scan_matches_protocol` instead.')
     def is_scan_protocol_matching_db_protocol(self, db_prot, scan_param):
         """
         Determines if a scan protocol matches a protocol previously taken from the mri_protocol
@@ -708,6 +714,7 @@ class Imaging:
                 and (not db_prot['image_type'] or scan_img_type == db_prot['image_type']):
             return True
 
+    @deprecated('Use `lib.imaging_lib.protocol_validation.validate_mri_scan_protocol` instead.')
     def run_extra_file_checks(self, project_id, cohort_id, visit_label, scan_type_id, scan_param_dict):
         """
         Runs the extra file checks for a given scan type to determine if there are any violations to
@@ -1263,6 +1270,7 @@ class Imaging:
         return step
 
     @staticmethod
+    @deprecated('Use `lib.imaging_lib.protocol_validation.check_mri_protocol_value_range` instead.')
     def in_range(value, field_min, field_max):
         """
         Determine if a value falls into a min and max range.
