@@ -98,11 +98,11 @@ our $SUCCESS = 0; # yeah!! Success!!
 
 ## -- Common input error checking and setting failures (exit codes from 1 to 19)
 our $GETOPT_FAILURE       = 1; # if no getOptions were set
-our $PROFILE_FAILURE      = 2; # if no profile file specified
+our $INVALID_ARG          = 2; # if one of the program arguments is invalid
 our $MISSING_ARG          = 3; # if missing script's argument(s)
 our $DB_SETTINGS_FAILURE  = 4; # if DB settings in profile file are not set
 our $INVALID_PATH         = 5; # if path to file or folder does not exist
-our $INVALID_ARG          = 6; # if one of the program arguments is invalid
+our $PROFILE_FAILURE      = 6; # if no profile file specified
 our $INVALID_IMPORT       = 7; # if an import statement failed
 
 

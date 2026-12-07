@@ -3,6 +3,8 @@
 import argparse
 from pathlib import Path
 
+from loris_utils.cli import cli_path_argument
+
 from loris_bids_utils.meg.ctf.copy_ds import copy_bids_meg_ctf_ds
 
 
@@ -16,13 +18,13 @@ def main() -> None:
 
     parser.add_argument(
         'source',
-        type=Path,
+        type=cli_path_argument(resolve=True, exists=True, readable=True, is_dir=True),
         help="Source BIDS CTF .ds path",
     )
 
     parser.add_argument(
         'destination',
-        type=Path,
+        type=cli_path_argument(resolve=True, writable=True, is_dir=True),
         help="Destination .ds path or parent directory path",
     )
 

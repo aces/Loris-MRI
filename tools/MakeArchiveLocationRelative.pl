@@ -32,6 +32,7 @@ use strict;
 use warnings;
 use Getopt::Tabular;
 use NeuroDB::DBI;
+use NeuroDB::ExitCodes;
 
 use NeuroDB::Database;
 use NeuroDB::DatabaseException;
@@ -75,7 +76,7 @@ USAGE
 if ($profile && !@Settings::db) {
     print "\n\tERROR: You don't have a configuration file named ".
           "'$profile' in:  $ENV{LORIS_CONFIG} \n\n";
-    exit 2;
+    exit $NeuroDB::ExitCodes::PROFILE_FAILURE;
 }
 
 
