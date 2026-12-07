@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import lib.exitcode
+from loris_utils.cli import cli_path_argument
 
 from loris_dicom_importer.summary_get import get_dicom_study_summary
 from loris_dicom_importer.summary_write import write_dicom_study_summary
@@ -17,7 +18,7 @@ parser = argparse.ArgumentParser(description=(
 
 parser.add_argument(
     'directory',
-    type=Path,
+    type=cli_path_argument(resolve=True, exists=True, readable=True, is_dir=True),
     help='The DICOM directory')
 
 parser.add_argument(
