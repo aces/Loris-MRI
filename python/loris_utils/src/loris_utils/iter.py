@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sized
+from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping, Sized
 from typing import TypeVar
 
 T = TypeVar('T')
@@ -40,6 +40,14 @@ def find(iterable: Iterable[T], predicate: Callable[[T], bool]) -> T | None:
 
 T = TypeVar('T')  # type: ignore
 U = TypeVar('U')
+
+
+def list_filter(iterable: Iterable[T], predicate: Callable[[T], bool]) -> list[T]:
+    """
+    Return a list of the elements that satisfy the predicate, in the same order.
+    """
+
+    return [item for item in iterable if predicate(item)]
 
 
 def filter_map(iterable: Iterable[T], function: Callable[[T], U | None]) -> Iterator[U]:
@@ -95,6 +103,21 @@ def filter_non_none(iterable: Iterable[T | None]) -> Iterator[T]:
     for element in iterable:
         if element is not None:
             yield element
+
+
+GroupKey = TypeVar('GroupKey', bound=Hashable)
+
+
+def group_by(iterable: Iterable[T], key: Callable[[T], GroupKey]) -> dict[GroupKey, list[T]]:
+    """
+    Group the elements of an iterable into a dictionary of lists based on a hashable key function.
+    """
+
+    groups: dict[GroupKey, list[T]] = {}
+    for item in iterable:
+        groups.setdefault(key(item), []).append(item)
+
+    return groups
 
 
 K = TypeVar('K')
