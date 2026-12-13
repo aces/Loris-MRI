@@ -309,7 +309,10 @@ def test_nifti_mri_scan_protocol_identification_error_features():
     ])
 
     # Check return code, STDOUT and STDERR
-    expected_stderr = f"ERROR: {nifti_path}'s acquisition protocol is 'unknown'."
+    expected_stderr = (
+        f"ERROR: Could not identify the scan type of {nifti_path}: "
+        "No applicable protocols match the scan metadata and geometry."
+    )
     assert process.returncode == UNKNOWN_PROTOCOL
     assert expected_stderr in process.stderr
     assert process.stdout == ""
@@ -429,14 +432,6 @@ def test_nifti_mri_scan_protocol_validation_error_exclude_features():
     phase_encoding_direction = 'j-'
     echo_time = 0.103
     echo_number = None
-    expected_validation_errors = [{
-        'Severity': 'exclude',
-        'Header': 'repetition_time',
-        'Value': 11.2,
-        'ValidRange': '11.1-11.1',
-        'ValidRegex': None,
-        'MriProtocolChecksGroupID': 1
-    }]
     nifti_path = '/data/loris/incoming/niftis/ROM184_400184_V3_violation_log_exclude.nii.gz'
     json_path = '/data/loris/incoming/niftis/ROM184_400184_V3_violation_log_exclude.json'
     bval_path = '/data/loris/incoming/niftis/ROM184_400184_V3_violation_log_exclude.bval'
@@ -455,7 +450,7 @@ def test_nifti_mri_scan_protocol_validation_error_exclude_features():
 
     # Check return code, STDOUT and STDERR
     expected_stderr = f"ERROR: {nifti_path} violates exclusionary checks listed in mri_protocol_checks." \
-                      f" List of violations are: {expected_validation_errors}"
+                      " Violations: exclude: repetition_time=11.2; allowed ranges=[(11.1, 11.1)]; check group=1"
     assert process.returncode == UNKNOWN_PROTOCOL
     assert expected_stderr in process.stderr
     assert process.stdout == ""

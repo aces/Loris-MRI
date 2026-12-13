@@ -1,5 +1,7 @@
 """This class performs database queries for the mri_protocol_checks tables"""
 
+from typing_extensions import deprecated
+
 
 class MriProtocolChecks:
     """
@@ -33,6 +35,7 @@ class MriProtocolChecks:
         self.db = db
         self.verbose = verbose
 
+    @deprecated('Use `lib.db.queries.mri_protocol_check.get_mri_protocol_checks_with_scan_info` instead.')
     def get_list_of_possible_protocols_based_on_session_info(
             self, project_id, cohort_id, visit_label, scan_type_id
     ):

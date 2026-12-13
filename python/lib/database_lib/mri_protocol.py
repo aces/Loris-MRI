@@ -1,5 +1,7 @@
 """This class performs database queries for the mri_protocol tables"""
 
+from typing_extensions import deprecated
+
 
 class MriProtocol:
     """
@@ -32,6 +34,10 @@ class MriProtocol:
         self.db = db
         self.verbose = verbose
 
+    @deprecated(
+        'Use `lib.imaging_lib.protocol_identification.identify_applicable_mri_protocol_group` '
+        'and `identify_applicable_mri_protocols` instead.'
+    )
     def get_list_of_protocols_based_on_session_info(
             self, project_id, cohort_id, center_id, visit_label, scanner_id
     ):

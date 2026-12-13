@@ -40,9 +40,9 @@ class DbMriScanProtocolIdentificationError(Base):
     protocol_group_id        : Mapped[int | None]      \
         = mapped_column('MriProtocolGroupID', ForeignKey('mri_protocol_group.MriProtocolGroupID'))
 
-    candidate      : Mapped['db_candidate.DbCandidate | None'] \
+    candidate: Mapped['db_candidate.DbCandidate | None'] \
         = relationship('DbCandidate', back_populates='mri_scan_protocol_identification_errors')
-    dicom_archive  : Mapped['db_dicom_archive.DbDicomArchive | None'] \
+    dicom_archive: Mapped['db_dicom_archive.DbDicomArchive | None'] \
         = relationship('DbDicomArchive', back_populates='mri_scan_protocol_identification_errors')
-    protocol_group : Mapped['db_mri_protocol_group.DbMriProtocolGroup'] \
-        = relationship('DbMriProtocolGroup', back_populates='scan_protocol_identification_errors')
+    protocol_group: Mapped['db_mri_protocol_group.DbMriProtocolGroup | None'] \
+        = relationship('DbMriProtocolGroup', back_populates='scan_identification_errors')
