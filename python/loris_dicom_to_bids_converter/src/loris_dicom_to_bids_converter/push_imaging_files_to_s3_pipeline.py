@@ -2,8 +2,8 @@ import os
 import re
 import sys
 
-import lib.exitcode
-from lib.logging import log_error_exit
+import loris_core.exitcode
+from loris_core.logging import log_error_exit
 from loris_utils.fs import remove_empty_directories
 from sqlalchemy import inspect
 
@@ -43,7 +43,7 @@ class PushImagingFilesToS3Pipeline(BasePipeline):
         # ------------------------------------------------------------------------------------------
         self.s3_obj = self.loris_getopt_obj.s3_obj
         if not self.s3_obj.s3:
-            log_error_exit(self.env, "S3 configs not configured properly", lib.exitcode.S3_SETTINGS_FAILURE)
+            log_error_exit(self.env, "S3 configs not configured properly", loris_core.exitcode.S3_SETTINGS_FAILURE)
 
         # ------------------------------------------------------------------------------------------
         # Get all the files from files, parameter_file and violation tables
@@ -72,7 +72,7 @@ class PushImagingFilesToS3Pipeline(BasePipeline):
         self._clean_up_empty_folders()
         self.mri_upload.inserting = False
         self.env.db.commit()
-        sys.exit(lib.exitcode.SUCCESS)
+        sys.exit(loris_core.exitcode.SUCCESS)
 
     def _get_files_to_push_list(self):
         """

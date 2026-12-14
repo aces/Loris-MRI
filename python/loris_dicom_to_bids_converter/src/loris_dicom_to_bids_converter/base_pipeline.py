@@ -2,16 +2,16 @@ import os
 import shutil
 from pathlib import Path
 
-import lib.exitcode
-from lib.config import get_data_dir_path_config, get_dicom_archive_dir_path_config
-from lib.database import Database
-from lib.database_lib.config import Config
-from lib.db.queries.dicom_archive import try_get_dicom_archive_with_archive_path
-from lib.db.queries.mri_upload import try_get_mri_upload_with_id
-from lib.get_session_info import SessionConfigError, get_dicom_archive_session_info
-from lib.imaging import Imaging
-from lib.logging import log_error_exit, log_verbose, log_warning
-from lib.lorisgetopt import LorisGetOpt
+import loris_core.exitcode
+from loris_core.config import get_data_dir_path_config, get_dicom_archive_dir_path_config
+from loris_core.database import Database
+from loris_core.database_lib.config import Config
+from loris_core.db.queries.dicom_archive import try_get_dicom_archive_with_archive_path
+from loris_core.db.queries.mri_upload import try_get_mri_upload_with_id
+from loris_core.get_session_info import SessionConfigError, get_dicom_archive_session_info
+from loris_core.imaging import Imaging
+from loris_core.logging import log_error_exit, log_verbose, log_warning
+from loris_core.lorisgetopt import LorisGetOpt
 
 
 class BasePipeline:
@@ -137,7 +137,7 @@ class BasePipeline:
                 log_error_exit(
                     self.env,
                     f"Did not find an entry in mri_upload associated with \'UploadID\' {upload_id}.",
-                    lib.exitcode.SELECT_FAILURE,
+                    loris_core.exitcode.SELECT_FAILURE,
                 )
 
             self.mri_upload = mri_upload
@@ -146,7 +146,7 @@ class BasePipeline:
                 log_error_exit(
                     self.env,
                     f"UploadID {upload_id} is not linked to any tarchive in mri_upload.",
-                    lib.exitcode.SELECT_FAILURE,
+                    loris_core.exitcode.SELECT_FAILURE,
                 )
 
             self.dicom_archive = self.mri_upload.dicom_archive
@@ -154,7 +154,7 @@ class BasePipeline:
                 log_error_exit(
                     self.env,
                     f"UploadID {upload_id} and ArchiveLocation {tarchive_path} do not refer to the same upload",
-                    lib.exitcode.SELECT_FAILURE,
+                    loris_core.exitcode.SELECT_FAILURE,
                 )
 
         if upload_id:
@@ -163,7 +163,7 @@ class BasePipeline:
                 log_error_exit(
                     self.env,
                     f"Did not find an entry in mri_upload associated with 'UploadID' {upload_id}",
-                    lib.exitcode.SELECT_FAILURE,
+                    loris_core.exitcode.SELECT_FAILURE,
                 )
 
             self.mri_upload = mri_upload
@@ -171,7 +171,7 @@ class BasePipeline:
                 log_error_exit(
                     self.env,
                     f"Did not find a DICOM archive associated with upload ID {upload_id}",
-                    lib.exitcode.SELECT_FAILURE,
+                    loris_core.exitcode.SELECT_FAILURE,
                 )
 
             self.dicom_archive = self.mri_upload.dicom_archive
@@ -183,7 +183,7 @@ class BasePipeline:
                 log_error_exit(
                     self.env,
                     f"Could not load tarchive dictionary for ArchiveLocation {archive_location}",
-                    lib.exitcode.SELECT_FAILURE,
+                    loris_core.exitcode.SELECT_FAILURE,
                 )
 
             self.dicom_archive = dicom_archive
@@ -194,7 +194,7 @@ class BasePipeline:
                     log_error_exit(
                         self.env,
                         f"Did not find an entry in mri_upload associated with DICOM archive ID {self.dicom_archive.id}",
-                        lib.exitcode.SELECT_FAILURE,
+                        loris_core.exitcode.SELECT_FAILURE,
                     )
                 case [mri_upload]:
                     self.mri_upload = mri_upload
@@ -205,7 +205,7 @@ class BasePipeline:
                             f"Found {len(mri_uploads)} rows in mri_upload for DICOM archive ID {self.dicom_archive.id}."
                             f" MRI upload IDs are {', '.join(map(lambda mri_upload: str(mri_upload.id), mri_uploads))}."
                         ),
-                        lib.exitcode.SELECT_FAILURE,
+                        loris_core.exitcode.SELECT_FAILURE,
                     )
 
     def check_if_tarchive_validated_in_db(self):
@@ -226,7 +226,7 @@ class BasePipeline:
                     f"The DICOM archive validation has failed for UploadID {self.mri_upload.id}. Either run the"
                     f" validation again and fix the problem or use --force to force the insertion of the NIfTI file."
                 ),
-                lib.exitcode.INVALID_DICOM,
+                loris_core.exitcode.INVALID_DICOM,
             )
 
     def create_dir(self, directory_path):
@@ -244,7 +244,7 @@ class BasePipeline:
                 log_error_exit(
                     self.env,
                     f"Failed creating directory {directory_path}",
-                    lib.exitcode.CREATE_DIR_FAILURE,
+                    loris_core.exitcode.CREATE_DIR_FAILURE,
                 )
 
     def move_file(self, old_file_path, new_file_path):
@@ -263,7 +263,7 @@ class BasePipeline:
             log_error_exit(
                 self.env,
                 f"Could not move {old_file_path} to {new_file_path}",
-                lib.exitcode.COPY_FAILURE,
+                loris_core.exitcode.COPY_FAILURE,
             )
 
     def end_upload(self):

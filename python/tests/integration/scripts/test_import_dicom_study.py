@@ -1,6 +1,7 @@
 import os
 
-from lib.db.queries.dicom_archive import try_get_dicom_archive_with_patient_name
+from loris_core.db.queries.dicom_archive import try_get_dicom_archive_with_patient_name
+
 from tests.util.database import get_integration_database_session
 from tests.util.run_integration_script import run_integration_script
 

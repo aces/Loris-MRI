@@ -1,20 +1,20 @@
 import json
 from pathlib import Path
 
-from lib.db.models.bids_dataset import DbBidsDataset
-from lib.db.models.bids_file import DbBidsFile
-from lib.db.models.physio_coord_system import DbPhysioCoordSystem
-from lib.db.models.physio_coord_system_electrode import DbPhysioCoordSystemElectrode
-from lib.db.models.physio_coord_system_name import DbPhysioCoordSystemName
-from lib.db.models.physio_coord_system_point_3d import DbPhysioCoordSystemPoint3d
-from lib.db.models.physio_coord_system_type import DbPhysioCoordSystemType
-from lib.db.models.physio_coord_system_unit import DbPhysioCoordSystemUnit
-from lib.db.models.physio_electrode import DbPhysioElectrode
-from lib.db.models.physio_file import DbPhysioFile
-from lib.db.models.physio_modality import DbPhysioModality
-from lib.db.models.point_3d import DbPoint3D
-from lib.env import Env
 from loris_bids_utils.eeg.coord_system import BidsCoordSystemJsonFile
+from loris_core.db.models.bids_dataset import DbBidsDataset
+from loris_core.db.models.bids_file import DbBidsFile
+from loris_core.db.models.physio_coord_system import DbPhysioCoordSystem
+from loris_core.db.models.physio_coord_system_electrode import DbPhysioCoordSystemElectrode
+from loris_core.db.models.physio_coord_system_name import DbPhysioCoordSystemName
+from loris_core.db.models.physio_coord_system_point_3d import DbPhysioCoordSystemPoint3d
+from loris_core.db.models.physio_coord_system_type import DbPhysioCoordSystemType
+from loris_core.db.models.physio_coord_system_unit import DbPhysioCoordSystemUnit
+from loris_core.db.models.physio_electrode import DbPhysioElectrode
+from loris_core.db.models.physio_file import DbPhysioFile
+from loris_core.db.models.physio_modality import DbPhysioModality
+from loris_core.db.models.point_3d import DbPoint3D
+from loris_core.env import Env
 from sqlalchemy import select
 
 from loris_bids_importer.coord_system import (

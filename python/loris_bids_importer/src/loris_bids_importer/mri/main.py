@@ -1,20 +1,20 @@
 from pathlib import Path
 from typing import Any
 
-from lib.db.models.bids_file import DbBidsFile
-from lib.db.models.mri_scan_type import DbMriScanType
-from lib.db.models.session import DbSession
-from lib.db.queries.file import try_get_file_with_hash, try_get_file_with_path
-from lib.db.queries.mri_scan_type import try_get_mri_scan_type_with_name
-from lib.env import Env
-from lib.imaging_lib.file import register_mri_file
-from lib.imaging_lib.file_parameter import register_mri_file_parameters
-from lib.imaging_lib.nifti import add_nifti_spatial_file_parameters
-from lib.imaging_lib.nifti_pic import create_nifti_preview_picture
-from lib.imaging_lib.scan_type import create_mri_scan_type
 from loris_bids_utils.info import BidsAcquisitionInfo
 from loris_bids_utils.mri.acquisition import MriAcquisition
 from loris_bids_utils.mri.reader import BidsMriDataTypeReader
+from loris_core.db.models.bids_file import DbBidsFile
+from loris_core.db.models.mri_scan_type import DbMriScanType
+from loris_core.db.models.session import DbSession
+from loris_core.db.queries.file import try_get_file_with_hash, try_get_file_with_path
+from loris_core.db.queries.mri_scan_type import try_get_mri_scan_type_with_name
+from loris_core.env import Env
+from loris_core.imaging_lib.file import register_mri_file
+from loris_core.imaging_lib.file_parameter import register_mri_file_parameters
+from loris_core.imaging_lib.nifti import add_nifti_spatial_file_parameters
+from loris_core.imaging_lib.nifti_pic import create_nifti_preview_picture
+from loris_core.imaging_lib.scan_type import create_mri_scan_type
 from loris_utils.crypto import compute_file_blake2b_hash
 from loris_utils.error import group_errors_tuple
 

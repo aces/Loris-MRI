@@ -11,31 +11,14 @@ license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">= 3.11"
 dependencies = [
-    "boto3==1.44.17",
-    "botocore",
-    "mat73",
-    "mysqlclient",
-    "nibabel",
-    "nilearn",
-    "numpy",
-    "pybids>=0.22",
-    "python-dateutil",
-    "requests",
-    "scipy",
-    "sqlalchemy>=2.1",
-    "typing-extensions",
     "loris-bids-importer           @ {root:uri}/python/loris_bids_importer",
     "loris-bids-utils              @ {root:uri}/python/loris_bids_utils",
+    "loris-core                    @ {root:uri}/python/loris_core",
     "loris-dicom-importer          @ {root:uri}/python/loris_dicom_importer",
     "loris-dicom-to-bids-converter @ {root:uri}/python/loris_dicom_to_bids_converter",
     "loris-ephys-chunker           @ {root:uri}/python/loris_ephys_chunker",
     "loris-utils                   @ {root:uri}/python/loris_utils",
 ]
-
-[project.scripts]
-check-orm-sql-sync  = "scripts.check_orm_sql_sync:main"
-create-ephys-chunks = "scripts.create_ephys_chunks:main"
-create-nifti-pic    = "scripts.create_nifti_pic:main"
 
 [project.optional-dependencies]
 # Dependencies used to run the unit and integration tests.
@@ -58,8 +41,6 @@ allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = [
-    "python/lib",
-    "python/scripts",
     "python/tests",
 ]
 
@@ -69,6 +50,7 @@ members = ["python/loris_*"]
 [tool.uv.sources]
 loris_bids_importer           = { workspace = true }
 loris_bids_utils              = { workspace = true }
+loris_core                    = { workspace = true }
 loris_dicom_importer          = { workspace = true }
 loris_dicom_to_bids_converter = { workspace = true }
 loris_ephys_chunker           = { workspace = true }
@@ -89,9 +71,9 @@ max-doc-length = 100
 
 [tool.ruff.lint.per-file-ignores]
 # ORM models often have very long lines.
-"python/lib/db/models/*.py" = ["E501"]
+"python/loris_core/src/loris_core/db/models/*.py" = ["E501"]
 # ORM queries can use booleans and `None` in comparisons.
-"python/lib/db/queries/*.py" = ["E711", "E712"]
+"python/loris_core/src/loris_core/db/queries/*.py" = ["E711", "E712"]
 
 # The strict type checking configuration is used to type check only the modern (typed) modules. An
 # additional basic type checking configuration to type check legacy modules can be found in the
@@ -105,23 +87,24 @@ exclude = [
     "**/__pycache__",
     "**/node_modules",
     # Deprecated modules (to be deleted)
-    "python/lib/candidate.py",
-    "python/lib/dicom_archive.py",
-    "python/lib/imaging_io.py",
-    "python/lib/imaging_upload.py",
-    "python/lib/session.py",
-    "python/lib/log.py",
+    "python/loris_core/src/loris_core/candidate.py",
+    "python/loris_core/src/loris_core/dicom_archive.py",
+    "python/loris_core/src/loris_core/imaging_io.py",
+    "python/loris_core/src/loris_core/imaging_upload.py",
+    "python/loris_core/src/loris_core/session.py",
+    "python/loris_core/src/loris_core/log.py",
     # Untyped modules
-    "python/lib/database_lib",
-    "python/lib/aws_s3.py",
-    "python/lib/database.py",
-    "python/lib/imaging.py",
-    "python/lib/lorisgetopt.py",
-    "python/lib/utilities.py",
+    "python/loris_core/src/loris_core/database_lib",
+    "python/loris_core/src/loris_core/aws_s3.py",
+    "python/loris_core/src/loris_core/database.py",
+    "python/loris_core/src/loris_core/imaging.py",
+    "python/loris_core/src/loris_core/lorisgetopt.py",
+    "python/loris_core/src/loris_core/physio_deletion.py",
+    "python/loris_core/src/loris_core/utilities.py",
     # Untyped scripts
-    "python/scripts/delete_physiological_file.py",
-    "python/scripts/extract_eeg_bids_archive.py",
-    "python/scripts/ingest_eeg_bids_datasets.py",
+    "python/loris_core/src/loris_core/scripts/delete_physiological_file.py",
+    "python/loris_bids_importer/src/loris_bids_importer/scripts/extract_eeg_bids_archive.py",
+    "python/loris_bids_importer/src/loris_bids_importer/scripts/ingest_eeg_bids_datasets.py",
     # Untyped DICOM to BIDS converter pipelines
     "python/loris_dicom_to_bids_converter/src/loris_dicom_to_bids_converter/base_pipeline.py",
     "python/loris_dicom_to_bids_converter/src/loris_dicom_to_bids_converter/dicom_archive_loader_pipeline.py",
@@ -166,6 +149,5 @@ PN900 = "PN900"  # MEG CTF documentation part number prefix
 # appropriate Docker image (usually using GitHub Actions).
 addopts = ["--import-mode=importlib"]
 testpaths = [
-    "python/tests/unit",
     "python/loris_*/tests",
 ]

@@ -1,17 +1,17 @@
 from datetime import datetime
 
-from lib.candidate import generate_new_cand_id
-from lib.db.models.candidate import DbCandidate
-from lib.db.models.project import DbProject
-from lib.db.models.site import DbSite
-from lib.db.queries.candidate import try_get_candidate_with_cand_id, try_get_candidate_with_psc_id
-from lib.db.queries.project import try_get_project_with_alias, try_get_project_with_name
-from lib.db.queries.sex import try_get_sex_with_name
-from lib.db.queries.site import try_get_site_with_alias, try_get_site_with_name
-from lib.env import Env
-from lib.logging import log
 from loris_bids_utils.files.participants import BidsParticipantTsvRow
 from loris_bids_utils.info import BidsSubjectInfo
+from loris_core.candidate import generate_new_cand_id
+from loris_core.db.models.candidate import DbCandidate
+from loris_core.db.models.project import DbProject
+from loris_core.db.models.site import DbSite
+from loris_core.db.queries.candidate import try_get_candidate_with_cand_id, try_get_candidate_with_psc_id
+from loris_core.db.queries.project import try_get_project_with_alias, try_get_project_with_name
+from loris_core.db.queries.sex import try_get_sex_with_name
+from loris_core.db.queries.site import try_get_site_with_alias, try_get_site_with_name
+from loris_core.env import Env
+from loris_core.logging import log
 from loris_utils.error import group_errors, group_errors_tuple
 from loris_utils.parse import try_parse_int
 

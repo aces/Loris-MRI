@@ -3,16 +3,16 @@ import shutil
 from os.path import basename
 from pathlib import Path
 
-from lib.db.queries.file import try_get_file_with_unique_combination
-from lib.db.queries.file_parameter import try_get_parameter_value_with_file_id_parameter_name
-from lib.db.queries.mri_scan_protocol_identification_error import (
+from loris_core.db.queries.file import try_get_file_with_unique_combination
+from loris_core.db.queries.file_parameter import try_get_parameter_value_with_file_id_parameter_name
+from loris_core.db.queries.mri_scan_protocol_identification_error import (
     get_scan_protocol_identification_errors_with_unique_series_combination,
 )
-from lib.db.queries.mri_scan_protocol_validation_error import (
+from loris_core.db.queries.mri_scan_protocol_validation_error import (
     get_scan_protocol_validation_errors_with_unique_series_combination,
 )
-from lib.db.queries.mri_upload import get_mri_upload_with_patient_name
-from lib.exitcode import (
+from loris_core.db.queries.mri_upload import get_mri_upload_with_patient_name
+from loris_core.exitcode import (
     FILE_NOT_UNIQUE,
     FILENAME_MISMATCH,
     GETOPT_FAILURE,
@@ -22,6 +22,7 @@ from lib.exitcode import (
     SUCCESS,
     UNKNOWN_PROTOCOL,
 )
+
 from tests.util.database import get_integration_database_session
 from tests.util.file_system import assert_files_exist
 from tests.util.run_integration_script import run_integration_script

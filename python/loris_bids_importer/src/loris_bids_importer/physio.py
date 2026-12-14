@@ -1,10 +1,10 @@
 from pathlib import Path
 
-from lib.db.models.physio_modality import DbPhysioModality
-from lib.db.models.physio_output_type import DbPhysioOutputType
-from lib.db.queries.physio import try_get_physio_modality_with_name, try_get_physio_output_type_with_name
-from lib.db.queries.physio_file import try_get_physio_file_with_hash
-from lib.env import Env
+from loris_core.db.models.physio_modality import DbPhysioModality
+from loris_core.db.models.physio_output_type import DbPhysioOutputType
+from loris_core.db.queries.physio import try_get_physio_modality_with_name, try_get_physio_output_type_with_name
+from loris_core.db.queries.physio_file import try_get_physio_file_with_hash
+from loris_core.env import Env
 from loris_utils.crypto import compute_path_blake2b_hash
 
 

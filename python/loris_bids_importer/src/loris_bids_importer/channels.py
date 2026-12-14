@@ -1,15 +1,15 @@
 from pathlib import Path
 
-from lib.db.models.physio_channel_type import DbPhysioChannelType
-from lib.db.models.physio_file import DbPhysioFile
-from lib.db.models.physio_status_type import DbPhysioStatusType
-from lib.db.models.session import DbSession
-from lib.db.queries.physio_channel import try_get_channel_type_with_name, try_get_status_type_with_name
-from lib.env import Env
-from lib.physio.channels import insert_physio_channel
-from lib.physio.parameters import register_physio_file_parameter
 from loris_bids_utils.eeg.channels import BidsEegChannelsTsvFile, BidsEegChannelTsvRow
 from loris_bids_utils.info import BidsAcquisitionInfo
+from loris_core.db.models.physio_channel_type import DbPhysioChannelType
+from loris_core.db.models.physio_file import DbPhysioFile
+from loris_core.db.models.physio_status_type import DbPhysioStatusType
+from loris_core.db.models.session import DbSession
+from loris_core.db.queries.physio_channel import try_get_channel_type_with_name, try_get_status_type_with_name
+from loris_core.env import Env
+from loris_core.physio.channels import insert_physio_channel
+from loris_core.physio.parameters import register_physio_file_parameter
 from loris_utils.crypto import compute_file_blake2b_hash
 from loris_utils.error import group_errors, group_errors_tuple
 

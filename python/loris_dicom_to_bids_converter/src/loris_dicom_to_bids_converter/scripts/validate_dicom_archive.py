@@ -5,8 +5,8 @@
 import argparse
 from pathlib import Path
 
-from lib.config_file import load_config
-from lib.make_env import make_env
+from loris_core.config_file import load_config
+from loris_core.make_env import make_env
 from loris_utils.cli import cli_int_argument, cli_path_argument
 
 from loris_dicom_to_bids_converter.dicom_archive_validation import validate_dicom_archive

@@ -20,6 +20,9 @@ import-bids-dataset /path/to/bids/dataset
 
 The directory passed as an argument should be a BIDS compliant dataset (see the [BIDS specification](https://bids-specification.readthedocs.io/en/stable/)).
 
+This package also contains the EEG uploader scripts `extract_eeg_bids_archive.py` and
+`ingest_eeg_bids_datasets.py`, which you can use if you use the LORIS EEG uploader module.
+
 ## Parameters
 
 ### Subject and session validation

@@ -3,12 +3,14 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from lib.db.models.hed_schema_node import DbHedSchemaNode
-from lib.db.models.physio_event_file import DbPhysioEventFile
-from lib.db.models.physio_file import DbPhysioFile
-from lib.db.models.project import DbProject
-from lib.env import Env
-from lib.physio.events import (
+from loris_bids_utils.files.events import OPTIONAL_EVENT_FIELDS, BidsEventsTsvFile
+from loris_bids_utils.json import BidsJsonFile
+from loris_core.db.models.hed_schema_node import DbHedSchemaNode
+from loris_core.db.models.physio_event_file import DbPhysioEventFile
+from loris_core.db.models.physio_file import DbPhysioFile
+from loris_core.db.models.project import DbProject
+from loris_core.env import Env
+from loris_core.physio.events import (
     EventDictFileSource,
     insert_event_dict_file,
     insert_events_file,
@@ -17,10 +19,8 @@ from lib.physio.events import (
     insert_physio_task_event_opt,
     parse_and_insert_event_dict,
 )
-from lib.physio.hed import TagGroupMember, build_hed_tag_groups, filter_inherited_tags
-from lib.physio.parameters import insert_physio_project_parameter, register_physio_file_parameter
-from loris_bids_utils.files.events import OPTIONAL_EVENT_FIELDS, BidsEventsTsvFile
-from loris_bids_utils.json import BidsJsonFile
+from loris_core.physio.hed import TagGroupMember, build_hed_tag_groups, filter_inherited_tags
+from loris_core.physio.parameters import insert_physio_project_parameter, register_physio_file_parameter
 from loris_utils.crypto import compute_file_blake2b_hash
 
 from loris_bids_importer.copy_files import copy_loris_bids_file, get_loris_bids_root_file_path

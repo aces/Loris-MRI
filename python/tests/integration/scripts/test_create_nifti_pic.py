@@ -2,10 +2,14 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from lib.db.models.file import DbFile
-from lib.db.queries.file import delete_file
-from lib.db.queries.file_parameter import delete_file_parameter, try_get_parameter_value_with_file_id_parameter_name
-from lib.exitcode import INVALID_ARG, INVALID_PATH, SUCCESS
+from loris_core.db.models.file import DbFile
+from loris_core.db.queries.file import delete_file
+from loris_core.db.queries.file_parameter import (
+    delete_file_parameter,
+    try_get_parameter_value_with_file_id_parameter_name,
+)
+from loris_core.exitcode import INVALID_ARG, INVALID_PATH, SUCCESS
+
 from tests.util.database import get_integration_database_session
 from tests.util.run_integration_script import run_integration_script
 

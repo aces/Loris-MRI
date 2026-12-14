@@ -5,8 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import lib.exitcode
-from lib.logging import log_error_exit, log_verbose
+import loris_core.exitcode
+from loris_core.logging import log_error_exit, log_verbose
 
 from loris_dicom_to_bids_converter.base_pipeline import BasePipeline
 
@@ -74,7 +74,7 @@ class DicomArchiveLoaderPipeline(BasePipeline):
                 message += f"{self.excluded_series_desc_regex_list} will not be considered!"
             else:
                 message += f"{', '.join(self.excluded_series_desc_regex_list)} will not be considered!"
-            log_error_exit(self.env, message, lib.exitcode.NO_VALID_NIfTI_CREATED)
+            log_error_exit(self.env, message, loris_core.exitcode.NO_VALID_NIfTI_CREATED)
         else:
             log_verbose(self.env, (
                 f"Number of NIfTI files that will be considered for insertion into the database: "
@@ -99,7 +99,7 @@ class DicomArchiveLoaderPipeline(BasePipeline):
 
         self._get_summary_of_insertion()
         self.remove_tmp_dir()  # remove temporary directory
-        sys.exit(lib.exitcode.SUCCESS)
+        sys.exit(loris_core.exitcode.SUCCESS)
 
     def _run_dicom_archive_validation_pipeline(self):
         """
@@ -137,7 +137,7 @@ class DicomArchiveLoaderPipeline(BasePipeline):
                     f"validate-dicom-archive failed validation for UploadID {self.mri_upload.id}"
                     f"and ArchiveLocation {self.tarchive_path}. Exit code was {validation_process.returncode}."
                 ),
-                lib.exitcode.INVALID_DICOM,
+                loris_core.exitcode.INVALID_DICOM,
             )
 
         # now that the DICOM archive validation has run, check the database to ensure the validation
@@ -166,7 +166,7 @@ class DicomArchiveLoaderPipeline(BasePipeline):
             log_error_exit(
                 self.env,
                 f"{converter} does not appear to be a dcm2niix binary.",
-                lib.exitcode.PROJECT_CUSTOMIZATION_FAILURE,
+                loris_core.exitcode.PROJECT_CUSTOMIZATION_FAILURE,
             )
 
         dcm2niix_process = subprocess.Popen(
@@ -381,7 +381,9 @@ class DicomArchiveLoaderPipeline(BasePipeline):
             sorted_fmap_files_list = fmap_files_dict[key]
             for fmap_dict in sorted_fmap_files_list:
                 if fmap_dict['json_file_path'].startswith('s3://') and not self.s3_obj:
-                    log_error_exit(self.env, "S3 configs not configured properly", lib.exitcode.S3_SETTINGS_FAILURE)
+                    log_error_exit(
+                        self.env, "S3 configs not configured properly", loris_core.exitcode.S3_SETTINGS_FAILURE
+                    )
             self.imaging_obj.modify_fmap_json_file_to_write_intended_for(
                 sorted_fmap_files_list, self.s3_obj, self.tmp_dir
             )

@@ -1,7 +1,6 @@
+from loris_core.config_file import load_config
+from loris_core.db.connect import get_database_engine
 from sqlalchemy.orm import Session
-
-from lib.config_file import load_config
-from lib.db.connect import get_database_engine
 
 
 def get_integration_database_engine():

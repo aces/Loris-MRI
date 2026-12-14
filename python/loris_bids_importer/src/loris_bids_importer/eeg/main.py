@@ -3,19 +3,7 @@
 import os
 from pathlib import Path
 
-import lib.utilities as utilities
-from lib.config import get_ephys_visualization_enabled_config
-from lib.db.models.physio_file import DbPhysioFile
-from lib.db.models.session import DbSession
-from lib.db.queries.hed_schema_node import get_all_hed_schema_nodes
-from lib.db.queries.physio_electrode import get_physio_electrodes_with_file_id
-from lib.db.queries.physio_file import try_get_physio_file_with_path
-from lib.env import Env
-from lib.logging import log, log_warning
-from lib.physio.chunking import create_physio_channels_chunks
-from lib.physio.events import EventDictFileSource
-from lib.physio.file import insert_physio_file
-from lib.physio.parameters import register_physio_file_parameters
+import loris_core.utilities as utilities
 from loris_bids_utils.eeg.channels import BidsEegChannelsTsvFile
 from loris_bids_utils.eeg.coord_system import BidsCoordSystemJsonFile
 from loris_bids_utils.eeg.electrodes import BidsEegElectrodesTsvFile
@@ -24,6 +12,18 @@ from loris_bids_utils.files.events import BidsEventsTsvFile
 from loris_bids_utils.files.scans import BidsScansTsvFile
 from loris_bids_utils.info import BidsDataTypeInfo
 from loris_bids_utils.json import BidsJsonFile
+from loris_core.config import get_ephys_visualization_enabled_config
+from loris_core.db.models.physio_file import DbPhysioFile
+from loris_core.db.models.session import DbSession
+from loris_core.db.queries.hed_schema_node import get_all_hed_schema_nodes
+from loris_core.db.queries.physio_electrode import get_physio_electrodes_with_file_id
+from loris_core.db.queries.physio_file import try_get_physio_file_with_path
+from loris_core.env import Env
+from loris_core.logging import log, log_warning
+from loris_core.physio.chunking import create_physio_channels_chunks
+from loris_core.physio.events import EventDictFileSource
+from loris_core.physio.file import insert_physio_file
+from loris_core.physio.parameters import register_physio_file_parameters
 from loris_utils.crypto import compute_file_blake2b_hash
 
 from loris_bids_importer.archive import import_physio_event_archive, import_physio_file_archive

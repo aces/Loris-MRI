@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from lib.db.models.bids_dataset import DbBidsDataset
+from loris_core.db.models.bids_dataset import DbBidsDataset
 
 
 @dataclass

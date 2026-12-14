@@ -1,7 +1,8 @@
 from pathlib import Path
 
-from lib.db.queries.mri_upload import get_mri_upload_with_patient_name
-from lib.exitcode import INVALID_ARG, SELECT_FAILURE, SUCCESS
+from loris_core.db.queries.mri_upload import get_mri_upload_with_patient_name
+from loris_core.exitcode import INVALID_ARG, SELECT_FAILURE, SUCCESS
+
 from tests.util.database import get_integration_database_session
 from tests.util.run_integration_script import run_integration_script
 

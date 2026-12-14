@@ -15,7 +15,8 @@ fi
 umask 0002
 
 # Export the LORIS-MRI paths after dependency environments have been configured.
-export PATH=/opt/${PROJECT}/bin/mri/uploadNeuroDB:/opt/${PROJECT}/bin/mri/uploadNeuroDB/bin:/opt/${PROJECT}/bin/mri/dicom-archive:/opt/${PROJECT}/bin/mri/python/scripts:/opt/${PROJECT}/bin/mri/tools:/usr/local/bin/tpcclib:$PATH
+export PATH=/opt/${PROJECT}/bin/mri/uploadNeuroDB:/opt/${PROJECT}/bin/mri/uploadNeuroDB/bin:/opt/${PROJECT}/bin/mri/dicom-archive:/opt/${PROJECT}/bin/mri/python/loris_core/src/loris_core/scripts:/opt/${PROJECT}/bin/mri/python/loris_bids_importer/src/loris_bids_importer/scripts:/opt/${PROJECT}/bin/mri/tools:/usr/local/bin/tpcclib:$PATH
 export PERL5LIB=/opt/${PROJECT}/bin/mri/uploadNeuroDB:/opt/${PROJECT}/bin/mri/dicom-archive${PERL5LIB:+:$PERL5LIB}
+export PYTHONPATH=/opt/${PROJECT}/bin/mri/python/loris_core/src${PYTHONPATH:+:$PYTHONPATH}
 export TMPDIR=/tmp
 export LORIS_CONFIG=/opt/${PROJECT}/bin/mri/config

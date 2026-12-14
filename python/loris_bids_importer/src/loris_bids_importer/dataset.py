@@ -2,16 +2,16 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from lib.config import get_data_dir_path_config
-from lib.db.models.bids_dataset import DbBidsDataset
-from lib.db.models.bids_file import DbBidsFile
-from lib.db.models.bids_file_entity import DbBidsFileEntity
-from lib.db.queries.bids_dataset import try_get_bids_dataset_with_path
-from lib.db.queries.bids_file import try_get_bids_file_with_dataset_id_path
-from lib.env import Env
-from lib.logging import log_error_exit
 from loris_bids_utils.path import parse_bids_entities, parse_bids_suffix
 from loris_bids_utils.reader import BidsDatasetReader
+from loris_core.config import get_data_dir_path_config
+from loris_core.db.models.bids_dataset import DbBidsDataset
+from loris_core.db.models.bids_file import DbBidsFile
+from loris_core.db.models.bids_file_entity import DbBidsFileEntity
+from loris_core.db.queries.bids_dataset import try_get_bids_dataset_with_path
+from loris_core.db.queries.bids_file import try_get_bids_file_with_dataset_id_path
+from loris_core.env import Env
+from loris_core.logging import log_error_exit
 from loris_utils.crypto import compute_path_blake2b_hash
 from loris_utils.error import format_exception
 from loris_utils.path import get_path_extension
