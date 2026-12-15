@@ -2,8 +2,8 @@
 
 import argparse
 
-from lib.config_file import load_config
-from lib.make_env import make_env
+from loris_core.config_file import load_config
+from loris_core.make_env import make_env
 from loris_utils.cli import cli_path_argument
 
 from loris_bids_importer.importer import BidsImporterArgs

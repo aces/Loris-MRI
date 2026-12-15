@@ -34,7 +34,7 @@ LORIS Python uses the Pytest library to handle unit and integration tests.
 
 ### Unit testing
 
-The core LORIS Python unit tests are located in the `python/tests/unit` directory, but each Python subpackage can have its unit tests in its own `tests` directory.
+Each Python package has its unit tests in its own `tests` directory.
 
 To run the LORIS Python unit tests, use the command `pytest` in the root LORIS-MRI directory or in a package directory to only run that package tests.
 

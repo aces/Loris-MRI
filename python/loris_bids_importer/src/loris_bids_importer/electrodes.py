@@ -1,18 +1,18 @@
 from pathlib import Path
 
-from lib.db.models.physio_coord_system import DbPhysioCoordSystem
-from lib.db.models.physio_electrode import DbPhysioElectrode
-from lib.db.models.physio_file import DbPhysioFile
-from lib.db.models.session import DbSession
-from lib.env import Env
-from lib.physio.electrodes import (
+from loris_bids_utils.eeg.electrodes import BidsEegElectrodesTsvFile, BidsEegElectrodeTsvRow
+from loris_bids_utils.info import BidsAcquisitionInfo
+from loris_core.db.models.physio_coord_system import DbPhysioCoordSystem
+from loris_core.db.models.physio_electrode import DbPhysioElectrode
+from loris_core.db.models.physio_file import DbPhysioFile
+from loris_core.db.models.session import DbSession
+from loris_core.env import Env
+from loris_core.physio.electrodes import (
     get_or_create_electrode_material,
     get_or_create_electrode_type,
     insert_physio_electrode,
 )
-from lib.physio.parameters import register_physio_file_parameter
-from loris_bids_utils.eeg.electrodes import BidsEegElectrodesTsvFile, BidsEegElectrodeTsvRow
-from loris_bids_utils.info import BidsAcquisitionInfo
+from loris_core.physio.parameters import register_physio_file_parameter
 from loris_utils.crypto import compute_file_blake2b_hash
 from loris_utils.error import group_errors
 

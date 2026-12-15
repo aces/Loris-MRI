@@ -4,10 +4,10 @@ from enum import Enum
 from pathlib import Path
 from typing import TypeVar
 
-from lib.db.models.session import DbSession
-from lib.env import Env
-from lib.logging import log, log_error
 from loris_bids_utils.info import BidsAcquisitionInfo
+from loris_core.db.models.session import DbSession
+from loris_core.env import Env
+from loris_core.logging import log, log_error
 from loris_utils.error import format_exception
 
 from loris_bids_importer.copy_files import add_bids_scan_row, get_loris_scans_path

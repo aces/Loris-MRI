@@ -6,27 +6,27 @@ import subprocess
 import sys
 from pathlib import Path
 
-import lib.exitcode
-from lib.db.queries.bids_mri_scan_type import try_get_bids_mri_scan_type_with_scan_type_id
-from lib.db.queries.dicom_archive import try_get_dicom_archive_series_with_series_uid_echo_time
-from lib.db.queries.file import try_get_file_with_hash, try_get_file_with_unique_combination
-from lib.db.queries.mri_protocol_group import try_get_mri_protocol_group_with_id
-from lib.db.queries.mri_scan_type import try_get_mri_scan_type_with_id, try_get_mri_scan_type_with_name
-from lib.get_session_info import SessionConfigError, get_dicom_archive_session_info
-from lib.imaging_lib.file import register_mri_file
-from lib.imaging_lib.file_parameter import register_mri_file_parameters
-from lib.imaging_lib.mri_scan_errors import (
-    register_mri_scan_protocol_identification_error,
-    register_mri_scan_protocol_validation_error,
-    register_mri_scan_session_identification_error,
-)
-from lib.imaging_lib.nifti import add_nifti_spatial_file_parameters
-from lib.imaging_lib.nifti_pic import create_nifti_preview_picture
-from lib.logging import log_error_exit, log_verbose
+import loris_core.exitcode
 from loris_bids_importer.file_type import get_check_bids_imaging_file_type_from_extension
 from loris_bids_importer.mri.sidecar import add_bids_mri_sidecar_file_parameters, get_bids_mri_sidecar_session_info
 from loris_bids_utils.mri.sidecar import BidsMriSidecarJsonFile
 from loris_bids_utils.path import build_bids_file_name, build_bids_modality_path
+from loris_core.db.queries.bids_mri_scan_type import try_get_bids_mri_scan_type_with_scan_type_id
+from loris_core.db.queries.dicom_archive import try_get_dicom_archive_series_with_series_uid_echo_time
+from loris_core.db.queries.file import try_get_file_with_hash, try_get_file_with_unique_combination
+from loris_core.db.queries.mri_protocol_group import try_get_mri_protocol_group_with_id
+from loris_core.db.queries.mri_scan_type import try_get_mri_scan_type_with_id, try_get_mri_scan_type_with_name
+from loris_core.get_session_info import SessionConfigError, get_dicom_archive_session_info
+from loris_core.imaging_lib.file import register_mri_file
+from loris_core.imaging_lib.file_parameter import register_mri_file_parameters
+from loris_core.imaging_lib.mri_scan_errors import (
+    register_mri_scan_protocol_identification_error,
+    register_mri_scan_protocol_validation_error,
+    register_mri_scan_session_identification_error,
+)
+from loris_core.imaging_lib.nifti import add_nifti_spatial_file_parameters
+from loris_core.imaging_lib.nifti_pic import create_nifti_preview_picture
+from loris_core.logging import log_error_exit, log_verbose
 from loris_utils.crypto import compute_file_blake2b_hash, compute_file_md5_hash
 from loris_utils.iter import map_non_none
 from loris_utils.path import get_path_extension
@@ -127,7 +127,7 @@ class NiftiInsertionPipeline(BasePipeline):
                 log_error_exit(
                     self.env,
                     f"{self.nifti_path}'s acquisition protocol is 'unknown'.",
-                    lib.exitcode.UNKNOWN_PROTOCOL,
+                    loris_core.exitcode.UNKNOWN_PROTOCOL,
                 )
         else:
             self.scan_type = try_get_mri_scan_type_with_name(self.env.db, self.loris_scan_type)
@@ -142,7 +142,7 @@ class NiftiInsertionPipeline(BasePipeline):
                         f"{self.nifti_path}'s scan type {self.loris_scan_type} provided to insert-nifti"
                         f" is not a valid scan type in the database."
                     ),
-                    lib.exitcode.UNKNOWN_PROTOCOL,
+                    loris_core.exitcode.UNKNOWN_PROTOCOL,
                 )
 
         # ------------------------------------------------------------------------------------------
@@ -157,7 +157,7 @@ class NiftiInsertionPipeline(BasePipeline):
             log_error_exit(
                 self.env,
                 f"Scan type {self.scan_type.name} does not have BIDS tables set up.",
-                lib.exitcode.UNKNOWN_PROTOCOL,
+                loris_core.exitcode.UNKNOWN_PROTOCOL,
             )
 
         # ------------------------------------------------------------------------------------------
@@ -191,7 +191,7 @@ class NiftiInsertionPipeline(BasePipeline):
                     f"{self.nifti_path} violates exclusionary checks listed in mri_protocol_checks."
                     f" List of violations are: {self.exclude_violations_list}"
                 ),
-                lib.exitcode.UNKNOWN_PROTOCOL,
+                loris_core.exitcode.UNKNOWN_PROTOCOL,
             )
         else:
             self._move_to_assembly_and_insert_file_info()
@@ -219,7 +219,7 @@ class NiftiInsertionPipeline(BasePipeline):
         self.mri_upload.inserting = False
         self.env.db.commit()
 
-        sys.exit(lib.exitcode.SUCCESS)
+        sys.exit(loris_core.exitcode.SUCCESS)
 
     def init_session_info(self):
         """
@@ -264,7 +264,7 @@ class NiftiInsertionPipeline(BasePipeline):
             if self.nifti_s3_url:  # push candidate errors to S3 if provided file was on S3
                 self._run_push_to_s3_pipeline()
 
-            log_error_exit(self.env, str(error), lib.exitcode.CANDIDATE_MISMATCH)
+            log_error_exit(self.env, str(error), loris_core.exitcode.CANDIDATE_MISMATCH)
 
     def _load_json_sidecar_file(self):
         """
@@ -315,7 +315,7 @@ class NiftiInsertionPipeline(BasePipeline):
 
             self.env.db.commit()
 
-            log_error_exit(self.env, err_msg, lib.exitcode.FILENAME_MISMATCH)
+            log_error_exit(self.env, err_msg, loris_core.exitcode.FILENAME_MISMATCH)
 
     def _check_if_nifti_file_was_already_inserted(self):
         """
@@ -374,7 +374,7 @@ class NiftiInsertionPipeline(BasePipeline):
                         f" The already registered file is {blake2b_match.path}"
 
         if error_msg:
-            log_error_exit(self.env, error_msg, lib.exitcode.FILE_NOT_UNIQUE)
+            log_error_exit(self.env, error_msg, loris_core.exitcode.FILE_NOT_UNIQUE)
 
     def _determine_acquisition_protocol(self):
         """
@@ -661,7 +661,7 @@ class NiftiInsertionPipeline(BasePipeline):
 
     def _register_into_files_and_parameter_file(self, nifti_rel_path):
         """
-        Registers the image into files and file_parameter via the lib.imaging library.
+        Registers the image into files and file_parameter via the loris_core.imaging library.
 
         :param nifti_rel_path: relative path to the imaging file to use for the File column of the
                                files table

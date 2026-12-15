@@ -3,11 +3,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from loris_core.db.base import Base
+from loris_core.env import Env
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
-
-from lib.db.base import Base
-from lib.env import Env
 
 
 @pytest.fixture

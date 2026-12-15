@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from lib.db.models.physio_electrode_material import DbPhysioElectrodeMaterial
-from lib.db.models.physio_electrode_type import DbPhysioElectrodeType
-from lib.env import Env
 from loris_bids_utils.eeg.electrodes import BidsEegElectrodeTsvRow
+from loris_core.db.models.physio_electrode_material import DbPhysioElectrodeMaterial
+from loris_core.db.models.physio_electrode_type import DbPhysioElectrodeType
+from loris_core.env import Env
 from sqlalchemy import select
 
 from loris_bids_importer.electrodes import insert_bids_electrode

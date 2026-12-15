@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from lib.db.models.imaging_file_type import DbImagingFileType
-from lib.db.queries.imaging_file_type import try_get_imaging_file_type_with_name
-from lib.env import Env
+from loris_core.db.models.imaging_file_type import DbImagingFileType
+from loris_core.db.queries.imaging_file_type import try_get_imaging_file_type_with_name
+from loris_core.env import Env
 from loris_utils.path import get_path_extension
 
 

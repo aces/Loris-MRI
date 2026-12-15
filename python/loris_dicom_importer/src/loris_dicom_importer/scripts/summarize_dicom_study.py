@@ -5,7 +5,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-import lib.exitcode
+import loris_core.exitcode
 from loris_utils.cli import cli_path_argument
 
 from loris_dicom_importer.summary_get import get_dicom_study_summary
@@ -47,7 +47,7 @@ def main() -> None:
             ),
             file=sys.stderr
         )
-        exit(lib.exitcode.INVALID_DICOM)
+        exit(loris_core.exitcode.INVALID_DICOM)
 
     print(write_dicom_study_summary(summary))
 

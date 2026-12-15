@@ -3,18 +3,18 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from loris_core.db.queries.bids_dataset import try_get_bids_dataset_with_path
+from loris_core.db.queries.bids_event_dataset_mapping import get_bids_event_dataset_mappings_with_project_id
+from loris_core.db.queries.bids_file import get_bids_files_with_dataset_id, try_get_bids_file_with_dataset_id_path
+from loris_core.db.queries.candidate import try_get_candidate_with_psc_id
+from loris_core.db.queries.config import set_config_with_setting_name
+from loris_core.db.queries.meg_ctf_head_shape import try_get_meg_ctf_head_shape_file_with_path
+from loris_core.db.queries.physio_file import try_get_physio_file_with_path
+from loris_core.db.queries.session import try_get_session_with_cand_id_visit_label
+from loris_core.physio.parameters import get_physio_file_parameters_dict
 from loris_utils.crypto import compute_path_blake2b_hash
 from sqlalchemy.orm import Session as Database
 
-from lib.db.queries.bids_dataset import try_get_bids_dataset_with_path
-from lib.db.queries.bids_event_dataset_mapping import get_bids_event_dataset_mappings_with_project_id
-from lib.db.queries.bids_file import get_bids_files_with_dataset_id, try_get_bids_file_with_dataset_id_path
-from lib.db.queries.candidate import try_get_candidate_with_psc_id
-from lib.db.queries.config import set_config_with_setting_name
-from lib.db.queries.meg_ctf_head_shape import try_get_meg_ctf_head_shape_file_with_path
-from lib.db.queries.physio_file import try_get_physio_file_with_path
-from lib.db.queries.session import try_get_session_with_cand_id_visit_label
-from lib.physio.parameters import get_physio_file_parameters_dict
 from tests.util.database import get_integration_database_session
 from tests.util.file_system import assert_files_exist
 from tests.util.run_integration_script import run_integration_script

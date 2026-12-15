@@ -6,6 +6,7 @@ readme = "README.md"
 license = "GPL-3.0-or-later"
 requires-python = ">= 3.11"
 dependencies = [
+    "loris-core",
     "loris-utils",
     "pydicom",
     "sqlalchemy",

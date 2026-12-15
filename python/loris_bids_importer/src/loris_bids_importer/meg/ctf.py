@@ -1,21 +1,21 @@
-from lib.config import get_ephys_visualization_enabled_config
-from lib.db.models.meg_ctf_head_shape_file import DbMegCtfHeadShapeFile
-from lib.db.models.session import DbSession
-from lib.db.queries.hed_schema_node import get_all_hed_schema_nodes
-from lib.db.queries.meg_ctf_head_shape import try_get_meg_ctf_head_shape_file_with_path
-from lib.db.queries.physio_file import try_get_physio_file_with_path
-from lib.env import Env
-from lib.logging import log, log_warning
-from lib.physio.chunking import create_physio_channels_chunks
-from lib.physio.ctf.head_shape import insert_meg_ctf_head_shape_file
-from lib.physio.events import EventDictFileSource
-from lib.physio.file import insert_physio_file
-from lib.physio.parameters import register_physio_file_parameter
 from loris_bids_utils.info import BidsAcquisitionInfo
 from loris_bids_utils.meg.ctf.acquisition import MegCtfAcquisition
 from loris_bids_utils.meg.ctf.copy_ds import copy_bids_meg_ctf_ds
 from loris_bids_utils.meg.ctf.head_shape import MegCtfHeadShapeFile
 from loris_bids_utils.meg.reader import BidsMegDataTypeReader
+from loris_core.config import get_ephys_visualization_enabled_config
+from loris_core.db.models.meg_ctf_head_shape_file import DbMegCtfHeadShapeFile
+from loris_core.db.models.session import DbSession
+from loris_core.db.queries.hed_schema_node import get_all_hed_schema_nodes
+from loris_core.db.queries.meg_ctf_head_shape import try_get_meg_ctf_head_shape_file_with_path
+from loris_core.db.queries.physio_file import try_get_physio_file_with_path
+from loris_core.env import Env
+from loris_core.logging import log, log_warning
+from loris_core.physio.chunking import create_physio_channels_chunks
+from loris_core.physio.ctf.head_shape import insert_meg_ctf_head_shape_file
+from loris_core.physio.events import EventDictFileSource
+from loris_core.physio.file import insert_physio_file
+from loris_core.physio.parameters import register_physio_file_parameter
 from loris_utils.error import group_errors_tuple
 
 from loris_bids_importer.acquisitions import BidsImportFileResult, BidsImportFileStatus, import_bids_acquisitions

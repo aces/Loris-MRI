@@ -5,8 +5,8 @@
 import os
 import sys
 
-import lib.exitcode
-from lib.lorisgetopt import LorisGetOpt
+import loris_core.exitcode
+from loris_core.lorisgetopt import LorisGetOpt
 
 from loris_dicom_to_bids_converter.nifti_insertion_pipeline import NiftiInsertionPipeline
 
@@ -110,7 +110,7 @@ def input_error_checking(loris_getopt_obj: LorisGetOpt):
             "[ERROR   ] a json_path or a loris_scan_type need to be provided in order"
             " to determine the image file protocol.\n"
         )
-        sys.exit(lib.exitcode.MISSING_ARG)
+        sys.exit(loris_core.exitcode.MISSING_ARG)
 
 
 if __name__ == "__main__":

@@ -1,11 +1,11 @@
 from typing import Any
 
-from lib.config import get_patient_id_dicom_header_config
-from lib.env import Env
-from lib.get_session_info import SessionInfo, get_session_info
-from lib.imaging_lib.file_parameter import map_bids_to_loris_file_parameters
-from lib.imaging_lib.mri_scanner import MriScannerInfo
 from loris_bids_utils.mri.sidecar import BidsMriSidecarJsonFile
+from loris_core.config import get_patient_id_dicom_header_config
+from loris_core.env import Env
+from loris_core.get_session_info import SessionInfo, get_session_info
+from loris_core.imaging_lib.file_parameter import map_bids_to_loris_file_parameters
+from loris_core.imaging_lib.mri_scanner import MriScannerInfo
 
 
 def get_bids_mri_sidecar_scanner_info(sidecar: BidsMriSidecarJsonFile) -> MriScannerInfo:

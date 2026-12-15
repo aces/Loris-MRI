@@ -4,7 +4,7 @@
 
 import os
 
-from lib.lorisgetopt import LorisGetOpt
+from loris_core.lorisgetopt import LorisGetOpt
 
 from loris_dicom_to_bids_converter.dicom_archive_loader_pipeline import DicomArchiveLoaderPipeline
 

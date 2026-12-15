@@ -1,9 +1,9 @@
 from pathlib import Path
 
 import pytest
-from lib.db.models.bids_dataset import DbBidsDataset
-from lib.db.models.bids_file import DbBidsFile
-from lib.env import Env
+from loris_core.db.models.bids_dataset import DbBidsDataset
+from loris_core.db.models.bids_file import DbBidsFile
+from loris_core.env import Env
 from loris_utils.crypto import compute_path_blake2b_hash
 from sqlalchemy import func, select
 

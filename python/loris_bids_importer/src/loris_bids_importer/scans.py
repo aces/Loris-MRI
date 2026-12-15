@@ -1,7 +1,7 @@
 from typing import Any
 
-from lib.db.models.session import DbSession
 from loris_bids_utils.files.scans import BidsScansTsvFile, BidsScanTsvRow
+from loris_core.db.models.session import DbSession
 from loris_utils.crypto import compute_file_blake2b_hash
 
 from loris_bids_importer.copy_files import get_loris_scans_path

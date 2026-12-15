@@ -2,7 +2,7 @@ import re
 
 from sqlalchemy.orm import Session as Database
 
-from lib.config_file import DatabaseConfig, SessionCandidateConfig, SessionPhantomConfig
+from loris_core.config_file import DatabaseConfig, SessionCandidateConfig, SessionPhantomConfig
 
 mysql: DatabaseConfig = DatabaseConfig(
     host     = 'DBHOST',

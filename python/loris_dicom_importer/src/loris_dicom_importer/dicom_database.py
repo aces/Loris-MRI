@@ -2,10 +2,10 @@ from datetime import datetime
 from functools import cmp_to_key
 from pathlib import Path
 
-from lib.db.models.dicom_archive import DbDicomArchive
-from lib.db.models.dicom_archive_file import DbDicomArchiveFile
-from lib.db.models.dicom_archive_series import DbDicomArchiveSeries
-from lib.db.queries.dicom_archive import delete_dicom_archive_file_series
+from loris_core.db.models.dicom_archive import DbDicomArchive
+from loris_core.db.models.dicom_archive_file import DbDicomArchiveFile
+from loris_core.db.models.dicom_archive_series import DbDicomArchiveSeries
+from loris_core.db.queries.dicom_archive import delete_dicom_archive_file_series
 from loris_utils.iter import count, flatten
 from sqlalchemy.orm import Session as Database
 

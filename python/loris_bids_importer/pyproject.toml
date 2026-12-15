@@ -7,11 +7,14 @@ license = "GPL-3.0-or-later"
 requires-python = ">= 3.11"
 dependencies = [
     "loris-bids-utils",
+    "loris-core",
     "loris-utils",
 ]
 
 [project.scripts]
-import-bids-dataset = "loris_bids_importer.scripts.import_bids_dataset:main"
+import-bids-dataset      = "loris_bids_importer.scripts.import_bids_dataset:main"
+extract-eeg-bids-archive = "loris_bids_importer.scripts.extract_eeg_bids_archive:main"
+ingest-eeg-bids-datasets = "loris_bids_importer.scripts.ingest_eeg_bids_datasets:main"
 
 [build-system]
 requires = ["hatchling"]

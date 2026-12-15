@@ -9,14 +9,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-import lib.exitcode
-from lib.config import get_dicom_archive_dir_path_config
-from lib.config_file import load_config
-from lib.db.models.dicom_archive import DbDicomArchive
-from lib.db.queries.dicom_archive import try_get_dicom_archive_with_study_instance_uid
-from lib.get_session_info import SessionConfigError
-from lib.logging import log, log_error_exit, log_warning
-from lib.make_env import make_env
+import loris_core.exitcode
+from loris_core.config import get_dicom_archive_dir_path_config
+from loris_core.config_file import load_config
+from loris_core.db.models.dicom_archive import DbDicomArchive
+from loris_core.db.queries.dicom_archive import try_get_dicom_archive_with_study_instance_uid
+from loris_core.get_session_info import SessionConfigError
+from loris_core.logging import log, log_error_exit, log_warning
+from loris_core.make_env import make_env
 from loris_utils.cli import cli_path_argument
 from loris_utils.fs import iter_all_dir_files
 
@@ -108,7 +108,7 @@ def main() -> None:
                     " study.\n"
                     f"Inserted DICOM study import log:\n{dicom_archive.create_info}"
                 ),
-                lib.exitcode.INSERT_FAILURE,
+                loris_core.exitcode.INSERT_FAILURE,
             )
 
     if dicom_archive is None:
@@ -121,7 +121,7 @@ def main() -> None:
                     "Cannot update the DICOM study since it is not already inserted in LORIS. Omit"
                     " argument '--update' to insert the DICOM study in LORIS."
                 ),
-                lib.exitcode.UPDATE_FAILURE,
+                loris_core.exitcode.UPDATE_FAILURE,
             )
 
     session = None

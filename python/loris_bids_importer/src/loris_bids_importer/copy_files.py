@@ -2,11 +2,11 @@ import re
 import shutil
 from pathlib import Path
 
-from lib.db.models.session import DbSession
-from lib.env import Env
 from loris_bids_utils.files.participants import BidsParticipantsTsvFile
 from loris_bids_utils.files.scans import BidsScansTsvFile, BidsScanTsvRow
 from loris_bids_utils.path import build_bids_modality_path, build_bids_session_path
+from loris_core.db.models.session import DbSession
+from loris_core.env import Env
 
 from loris_bids_importer.dataset import get_or_create_loris_bids_file
 from loris_bids_importer.importer import BidsImporter

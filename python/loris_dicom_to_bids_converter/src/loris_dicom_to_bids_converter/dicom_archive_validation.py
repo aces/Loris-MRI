@@ -1,13 +1,13 @@
 from pathlib import Path
 
-import lib.exitcode
-from lib.config import get_dicom_archive_dir_path_config
-from lib.db.models.dicom_archive import DbDicomArchive
-from lib.db.models.mri_upload import DbMriUpload
-from lib.db.queries.mri_upload import try_get_mri_upload_with_id
-from lib.env import Env
-from lib.get_session_info import SessionConfigError, get_dicom_archive_session_info
-from lib.logging import log_error_exit, log_verbose, log_warning
+import loris_core.exitcode
+from loris_core.config import get_dicom_archive_dir_path_config
+from loris_core.db.models.dicom_archive import DbDicomArchive
+from loris_core.db.models.mri_upload import DbMriUpload
+from loris_core.db.queries.mri_upload import try_get_mri_upload_with_id
+from loris_core.env import Env
+from loris_core.get_session_info import SessionConfigError, get_dicom_archive_session_info
+from loris_core.logging import log_error_exit, log_verbose, log_warning
 from loris_utils.crypto import compute_file_md5_hash
 
 
@@ -21,7 +21,7 @@ def validate_dicom_archive(env: Env, dicom_archive_path: Path, upload_id: int):
         log_error_exit(
             env,
             f"Did not find an entry in mri_upload associated with 'UploadID' {upload_id}",
-            lib.exitcode.SELECT_FAILURE,
+            loris_core.exitcode.SELECT_FAILURE,
         )
 
     dicom_archive = mri_upload.dicom_archive
@@ -29,7 +29,7 @@ def validate_dicom_archive(env: Env, dicom_archive_path: Path, upload_id: int):
         log_error_exit(
             env,
             f"Did not find a DICOM archive associated with upload ID {mri_upload.id}",
-            lib.exitcode.SELECT_FAILURE,
+            loris_core.exitcode.SELECT_FAILURE,
         )
 
     dicom_archive_dir_path = get_dicom_archive_dir_path_config(env)
@@ -38,7 +38,7 @@ def validate_dicom_archive(env: Env, dicom_archive_path: Path, upload_id: int):
         log_error_exit(
             env,
             f"UploadID {upload_id} and ArchiveLocation {dicom_archive_path} do not refer to the same upload",
-            lib.exitcode.SELECT_FAILURE,
+            loris_core.exitcode.SELECT_FAILURE,
         )
 
     try:
@@ -113,5 +113,5 @@ def validate_dicom_archive_md5_hash(env: Env, dicom_archive: DbDicomArchive, mri
         log_error_exit(
             env,
             "ERROR: DICOM archive seems corrupted or modified. Upload will exit now.",
-            lib.exitcode.CORRUPTED_FILE,
+            loris_core.exitcode.CORRUPTED_FILE,
         )

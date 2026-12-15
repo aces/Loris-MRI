@@ -85,9 +85,7 @@ Examples: `loris-utils`, `loris-bids-utils`
 
 **Core package**
 
-This is a single package that provides shared code used to interact with a LORIS instance, most notably for configuration, database access, and file system operations.
-
-At the time of this writing, the core package is not a true Python package but rather a module named `lib`. However, it shall be later reorganized into a true `loris-core` Python package.
+The `loris-core` package that provides shared code used to interact with a LORIS instance, most notably for configuration, database access, and file system operations.
 
 **Module packages**
 
@@ -170,7 +168,6 @@ cd /path/to/loris/python
 # Note that this does not uninstall the LORIS Python subpackages and dependencies.
 pip uninstall .
 # Step 4: Add the LORIS Python packages directory (which notably contains the `lib` module) to the
-#`PYTHONPATH` variable.
 # Note that this line should also be added to the LORIS Python environment file using absolute paths.
 export PYTHONPATH = $PYTHONPATH:$(pwd)/python
 ```

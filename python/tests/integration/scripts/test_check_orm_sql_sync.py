@@ -1,4 +1,5 @@
-from lib.exitcode import SUCCESS
+from loris_core.exitcode import SUCCESS
+
 from tests.util.run_integration_script import run_integration_script
 
 

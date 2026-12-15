@@ -1,14 +1,14 @@
 from typing import Any
 
-from lib.config import get_default_bids_visit_label_config
-from lib.db.models.session import DbSession
-from lib.db.queries.candidate import try_get_candidate_with_psc_id
-from lib.db.queries.session import try_get_session_with_cand_id_visit_label
-from lib.env import Env
-from lib.logging import log, log_error, log_error_exit, log_warning
 from loris_bids_utils.meg.reader import BidsMegDataTypeReader
 from loris_bids_utils.mri.reader import BidsMriDataTypeReader
 from loris_bids_utils.reader import BidsDatasetReader, BidsDataTypeReader, BidsSessionReader
+from loris_core.config import get_default_bids_visit_label_config
+from loris_core.db.models.session import DbSession
+from loris_core.db.queries.candidate import try_get_candidate_with_psc_id
+from loris_core.db.queries.session import try_get_session_with_cand_id_visit_label
+from loris_core.env import Env
+from loris_core.logging import log, log_error, log_error_exit, log_warning
 from loris_utils.error import format_exception
 
 from loris_bids_importer.copy_files import (

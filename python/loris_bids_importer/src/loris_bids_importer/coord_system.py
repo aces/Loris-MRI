@@ -1,10 +1,11 @@
-from lib.db.models.bids_file import DbBidsFile
-from lib.db.models.physio_coord_system import DbPhysioCoordSystem
-from lib.db.models.physio_electrode import DbPhysioElectrode
-from lib.db.models.physio_file import DbPhysioFile
-from lib.db.models.physio_modality import DbPhysioModality
-from lib.env import Env
-from lib.physio.coord_system import (
+from loris_bids_utils.eeg.coord_system import BidsCoordSystem, BidsCoordSystemJsonFile
+from loris_core.db.models.bids_file import DbBidsFile
+from loris_core.db.models.physio_coord_system import DbPhysioCoordSystem
+from loris_core.db.models.physio_electrode import DbPhysioElectrode
+from loris_core.db.models.physio_file import DbPhysioFile
+from loris_core.db.models.physio_modality import DbPhysioModality
+from loris_core.env import Env
+from loris_core.physio.coord_system import (
     get_coord_system_name,
     get_coord_system_type,
     get_coord_system_unit,
@@ -13,8 +14,7 @@ from lib.physio.coord_system import (
     get_or_create_point_relation,
     get_physio_modality,
 )
-from lib.physio.points import get_or_create_point
-from loris_bids_utils.eeg.coord_system import BidsCoordSystem, BidsCoordSystemJsonFile
+from loris_core.physio.points import get_or_create_point
 from loris_utils.iter import find
 
 
