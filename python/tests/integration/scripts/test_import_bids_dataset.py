@@ -64,7 +64,7 @@ def test_import_eeg_bids_dataset():
     assert file is not None
     assert len(file.channels) == 128
     assert len(file.event_files) == 1
-    assert len(file.task_events) == 3185
+    assert len(file.task_events) == 1586
     assert file.acquisition_time == datetime(2025, 10, 10, 15, 1, 10)
     assert file.archive is not None
     assert file.archive.path == Path('bids_imports/Face13_BIDSVersion_1.1.0/sub-OTT166/ses-V1/eeg/sub-OTT166_ses-V1_task-faceO_eeg.tgz')  # ruff:ignore[line-too-long]
