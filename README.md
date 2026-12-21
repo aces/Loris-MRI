@@ -161,4 +161,10 @@ Please refer to the [Install](docs/02-Install.md) section in the
 - verifying that certain fields were correctly populated by `imaging_install.sh`
 ([Section 2.3](docs/02-Install.md#post-installation-checks)).
 
+## Raisinbread on MCIN development VMs
 
+MCIN development VMs mount the Raisinbread dataset at `/data-raisinbread`. To create a local directory tree with symbolic links to its files:
+
+```bash
+cp -rsT /data-raisinbread /data/raisinbread
+```
