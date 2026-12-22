@@ -43,13 +43,9 @@ class DbMriProtocol(Base):
     series_description_regex : Mapped[str | None]     = mapped_column('series_description_regex')
     phase_encoding_direction : Mapped[str | None]     = mapped_column('PhaseEncodingDirection')
     echo_number              : Mapped[str | None]     = mapped_column('EchoNumber')
-    protocol_group_id        : Mapped[int]            = mapped_column('MriProtocolGroupID', ForeignKey('mri_protocol_group.MriProtocolGroupID'))
+    group_id                 : Mapped[int]            = mapped_column('MriProtocolGroupID', ForeignKey('mri_protocol_group.MriProtocolGroupID'))
 
-    site           : Mapped['db_site.DbSite | None'] \
-        = relationship('DbSite')
-    scanner        : Mapped['db_mri_scanner.DbMriScanner | None'] \
-        = relationship('DbMriScanner')
-    scan_type      : Mapped['db_mri_scan_type.DbMriScanType'] \
-        = relationship('DbMriScanType')
-    protocol_group : Mapped['db_mri_protocol_group.DbMriProtocolGroup'] \
-        = relationship('DbMriProtocolGroup')
+    site      : Mapped['db_site.DbSite | None']                    = relationship('DbSite')
+    scanner   : Mapped['db_mri_scanner.DbMriScanner | None']       = relationship('DbMriScanner')
+    scan_type : Mapped['db_mri_scan_type.DbMriScanType']           = relationship('DbMriScanType')
+    group     : Mapped['db_mri_protocol_group.DbMriProtocolGroup'] = relationship('DbMriProtocolGroup', back_populates='protocols')

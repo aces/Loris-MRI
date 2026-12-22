@@ -41,7 +41,8 @@ def main():
         "required options are: \n"
         "\t--nifti_path\n"
         "\t--json_path OR --loris_scan_type\n"
-        "\t--tarchive_path OR --upload_id\n"
+        "\t--tarchive_path OR --upload_id OR --force\n"
+        "\twithout --json_path, provide --loris_scan_type and either --tarchive_path or --upload_id\n"
         "\tif --force is set, please provide --loris_scan_type as well\n\n"
     )
 
@@ -109,6 +110,16 @@ def input_error_checking(loris_getopt_obj: LorisGetOpt):
         print(
             "[ERROR   ] a json_path or a loris_scan_type need to be provided in order"
             " to determine the image file protocol.\n"
+        )
+        sys.exit(lib.exitcode.MISSING_ARG)
+
+    if not json_path and not (
+        loris_getopt_obj.options_dict["tarchive_path"]["value"]
+        or loris_getopt_obj.options_dict["upload_id"]["value"]
+    ):
+        print(
+            "[ERROR   ] --json_path is required without a DICOM archive."
+            " To omit it, provide --loris_scan_type and either --tarchive_path or --upload_id.\n"
         )
         sys.exit(lib.exitcode.MISSING_ARG)
 

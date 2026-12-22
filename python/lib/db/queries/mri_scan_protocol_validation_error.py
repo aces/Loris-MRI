@@ -39,6 +39,7 @@ def try_get_matching_mri_scan_protocol_validation_error(
     value: str | None,
     valid_range: str | None,
     valid_regex: str | None,
+    protocol_check_group_id: int | None,
 ) -> DbMriScanProtocolValidationError | None:
     """
     Get an MRI scan protocol validation error from the database using the provided information,
@@ -57,4 +58,5 @@ def try_get_matching_mri_scan_protocol_validation_error(
         .where(DbMriScanProtocolValidationError.value == value)
         .where(DbMriScanProtocolValidationError.valid_range == valid_range)
         .where(DbMriScanProtocolValidationError.valid_regex == valid_regex)
+        .where(DbMriScanProtocolValidationError.protocol_check_group_id == protocol_check_group_id)
     ).scalars().first()
